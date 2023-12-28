@@ -13,7 +13,7 @@ cd build
 ```
 cmake ..
 ```
-3. Install FOFEM code by doing:
+3. Install Nelson model code by doing:
 ```
 make
 ```
