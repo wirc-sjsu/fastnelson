@@ -3,7 +3,6 @@
 Isolate NFDRS Nelson model for testing GPU implementation.
 
 ### How to install using CMake
-These instructions compile the code in folder FOF_UNIX.
 
 1. Create a directory where to build the code
 ```
