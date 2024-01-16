@@ -6,11 +6,11 @@ class DFMCalcState
 {
 public:
 	DFMCalcState();
-	DFMCalcState(const DFMCalcState &rhs);
+	DFMCalcState(const DFMCalcState& rhs);
 	~DFMCalcState();
 
-	bool  ReadState(FILE *in);
-	bool SaveState(FILE *out);
+	bool  ReadState(FILE* in);
+	bool SaveState(FILE* out);
 
 	//use to construct obstime member
 	short m_JDay;
@@ -27,7 +27,7 @@ public:
 	//float  m_rc0;      //!< Previous observation's cumulative rainfall amount (cm).
 	//float  m_sv0;      //!< Previous observation's solar radiation (mV).
 	//float  m_ta0;      //!< Previous observation's air temperature (oC).
-	
+
 	//use in initialize environment
 	//NOTE: set bp0 = bp1 first!
 	float  m_bp1;      //!< Current observation's barometric pressure (cal/cm3).
@@ -49,6 +49,4 @@ public:
 	std::vector<float> m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
 	std::vector<float> m_d; //!< Array of nodal bound water diffusivities (cm2/h).
 	std::vector<float> m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
-
 };
-

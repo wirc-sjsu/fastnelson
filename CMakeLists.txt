@@ -1,11 +1,23 @@
-cmake_minimum_required(VERSION 2.8)
+cmake_minimum_required(VERSION 3.10)
 
-project(NelsonModel)
+project (
+    NelsonModel
+    VERSION 1.0.0
+    LANGUAGES CXX CUDA
+)
 
-set(CMAKE_CXX_STANDARD 11)
+# Set build type
+set(CMAKE_BUILD_TYPE Release)
+# set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_CXX_STANDARD 17)
 
-# Find all CPP files in the src directory
-file(GLOB CPP_FILES *.cpp)
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=multicore -gpu=managed -Minfo=accel")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc -gpu=managed -Minfo=accel")
 
 # Add the CPP files to the executable
-add_executable(test_nelson_model ${CPP_FILES})
+add_executable(test_nelson_model 
+                ${CMAKE_SOURCE_DIR}/main.cpp
+                ${CMAKE_SOURCE_DIR}/deadfuelmoisture.cpp
+                ${CMAKE_SOURCE_DIR}/dfmcalcstate.cpp
+)
