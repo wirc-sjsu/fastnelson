@@ -435,7 +435,10 @@ public:
 	std::string name(void) const;
 	double meanMoisture(void) const;
 	double meanWtdMoisture(void) const;
+
+	// #pragma acc routine seq
 	double medianRadialMoisture(void) const;
+	
 	double meanWtdTemperature(void) const;
 
 	double pptRate(void) const;

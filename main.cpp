@@ -58,12 +58,10 @@ void NelsonModel()
 	ThousandHourFM.setMoisture(data[0][8] / 100.);
 
 	// Loop through each weather row and run the Nelson model
-	// #pragma acc parallel loop
-#pragma acc kernels
-	for (int i = 1; i < 10'000; i++)
+	const int N = data.size();
+	#pragma acc parallel loop
+	for (int i = 1; i < N; i++)
 	{
-		if(i >= data.size())
-			continue;
 		double year = data[i][0];
 		double month = data[i][1];
 		double day = data[i][2];

@@ -30,6 +30,7 @@
 #include <iostream>
 #include <sstream>
 #include <vector>
+#include <execution>
 
 using std::cerr;
 using std::endl;
@@ -1062,17 +1063,17 @@ double DeadFuelMoisture::meanWtdMoisture(void) const
 profile (g/g).
 */
 
+// #pragma acc routine seq
 double DeadFuelMoisture::medianRadialMoisture(void) const
 {
-	vector<double> vMw;
+	vector<double> vMw(m_nodes);
 	for (int i = 0; i < m_nodes; i++)
 	{
-		vMw.push_back(m_w[i]);
+		vMw[i] = m_w[i];
 	}
 	// Sort the radial node moisture vector
-	std::sort(vMw.begin(), vMw.end());
-
-	return(vMw[(int)vMw.size() / 2]);
+	std::sort(std::execution::par, vMw.begin(), vMw.end());
+	return vMw[m_nodes / 2];
 }
 
 //------------------------------------------------------------------------------

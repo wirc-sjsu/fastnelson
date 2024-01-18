@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=multicore -gpu=managed -Minfo=accel")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc -gpu=managed -Minfo=accel")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -gpu=managed -Minfo=accel")
 
 # Add the CPP files to the executable
 add_executable(test_nelson_model 

@@ -40,3 +40,5 @@ cd .. && rm -rf build
 nsys profile -f true -o full_profile ./test_nelson_model
 nsys profile -t cuda,openacc -f true -o acc_profile ./test_nelson_model
 ```
+
+/cm/shared/cos/apps/nvidia/hpc-sdk/23.11/Linux_x86_64/23.11
