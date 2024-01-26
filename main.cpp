@@ -8,12 +8,10 @@
 
 using namespace std;
 
-DeadFuelMoisture OneHourFM;
-DeadFuelMoisture TenHourFM;
-DeadFuelMoisture HundredHourFM;
-DeadFuelMoisture ThousandHourFM;
+using vDFM = vector<DeadFuelMoisture>;
+using vvDFM = vector<vDFM>;
 
-vector<vector<double>> ReadFile(const string& filename = "data.csv")
+vector<vector<double>> ReadFile(const string &filename = "data.csv")
 {
 	double fmc1 = 0, fmc10 = 0, fmc100 = 0, fmc1000 = 0;
 	// Read CSV file
@@ -43,60 +41,79 @@ vector<vector<double>> ReadFile(const string& filename = "data.csv")
 void NelsonModel()
 {
 	auto data = ReadFile();
+	const int T = data.size(), N = 500, M = 500; // T timesteps, NxM Grid
 
-	// Initialize FM models
-	OneHourFM.initializeParameters(0.2, "One Hour");
-	TenHourFM.initializeParameters(0.64, "Ten Hour");
-	HundredHourFM.initializeParameters(2.0, "Hundred Hour");
-	ThousandHourFM.initializeParameters(6.4, "Thousand Hour");
+	printf("Memory Allocation Beginning...\n");
 
-	OneHourFM.setAdsorptionRate(0.462252733);
-	TenHourFM.setAdsorptionRate(0.079548303);
-	HundredHourFM.setAdsorptionRate(0.06);
-	ThousandHourFM.setAdsorptionRate(0.06);
+	vvDFM OneHourFM(N, vDFM(M, {0.2, "One Hour"}));
+	vvDFM TenHourFM(N, vDFM(M, {0.64, "Ten Hour"}));
+	vvDFM HundredHourFM(N, vDFM(M, {2.0, "Hundred Hour"}));
+	vvDFM ThousandHourFM(N, vDFM(M, {6.4, "Thousand Hour"}));
 
-	OneHourFM.setMaximumLocalMoisture(0.35);
-	TenHourFM.setMaximumLocalMoisture(0.35);
-	HundredHourFM.setMaximumLocalMoisture(0.35);
-	ThousandHourFM.setMaximumLocalMoisture(0.35);
+	printf("Memory Allocation Done.\n");
 
-	OneHourFM.setMoisture(data[0][8] / 100.);
-	TenHourFM.setMoisture(data[0][8] / 100.);
-	HundredHourFM.setMoisture(data[0][8] / 100.);
-	ThousandHourFM.setMoisture(data[0][8] / 100.);
-
-	const int N = data.size();
-	double year, month, day, hour, temp, rh, sr, ppt, bpr = 0.02179999999;
-
-	for (int i = 1; i < N; i++)
+	#pragma acc data copy(OneHourFM, TenHourFM, HundredHourFM, ThousandHourFM) copyin(data)
 	{
-		double year = data[i][0];
-		double month = data[i][1];
-		double day = data[i][2];
-		double hour = data[i][3];
-		double temp = data[i][4];
-		double rh = data[i][5];
-		double sr = data[i][6];
-		double ppt = data[i][7];
-		double fm = data[i][8];
+		#pragma acc parallel loop collapse(2)
+		for (int i = 0; i < N; ++i)
+		{
+			for (int j = 0; j < M; ++j)
+			{
+				OneHourFM[i][j].setAdsorptionRate(0.462252733);
+				TenHourFM[i][j].setAdsorptionRate(0.079548303);
+				HundredHourFM[i][j].setAdsorptionRate(0.06);
+				ThousandHourFM[i][j].setAdsorptionRate(0.06);
 
-		OneHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		double fmc1 = OneHourFM.medianRadialMoisture() * 100;
+				OneHourFM[i][j].setMaximumLocalMoisture(0.35);
+				TenHourFM[i][j].setMaximumLocalMoisture(0.35);
+				HundredHourFM[i][j].setMaximumLocalMoisture(0.35);
+				ThousandHourFM[i][j].setMaximumLocalMoisture(0.35);
 
-		TenHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		double fmc10 = TenHourFM.medianRadialMoisture() * 100;
+				OneHourFM[i][j].setMoisture(data[0][8] / 100.);
+				TenHourFM[i][j].setMoisture(data[0][8] / 100.);
+				HundredHourFM[i][j].setMoisture(data[0][8] / 100.);
+				ThousandHourFM[i][j].setMoisture(data[0][8] / 100.);
+			}
+		}
 
-		HundredHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		double fmc100 = HundredHourFM.medianRadialMoisture() * 100;
+		// sequential loop
+		for (int t = 0; t < T; ++t)
+		{
+			Timer timer;
+			printf("Timestep: %d/%d...", t, T);
 
-		ThousandHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		double fmc1000 = ThousandHourFM.medianRadialMoisture() * 100;
+			double year = data[t][0];
+			double month = data[t][1];
+			double day = data[t][2];
+			double hour = data[t][3];
+			double temp = data[t][4];
+			double rh = data[t][5];
+			double sr = data[t][6];
+			double ppt = data[t][7];
+			double fm = data[t][8];
+			double bpr = 0.02179999999;
 
-		printf(">> Iteration %d <<\n", i);
-		printf("1-h FM:    Nelson = %4.4f \n", fmc1);
-		printf("10-h FM:   Nelson = %4.4f Observation = %4.4f\n", fmc10, fm);
-		printf("100-h FM:  Nelson = %4.4f \n", fmc100);
-		printf("1000-h FM: Nelson = %4.4f \n", fmc1000);
+			#pragma acc parallel loop collapse(2)
+			for (int i = 0; i < N; ++i)
+			{
+				for (int j = 0; j < M; ++j)
+				{
+					OneHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
+					// double fmc1 = OneHourFM[i][j].medianRadialMoisture() * 100;
+
+					TenHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
+					// double fmc10 = TenHourFM[i][j].medianRadialMoisture() * 100;
+
+					HundredHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
+					// double fmc100 = HundredHourFM[i][j].medianRadialMoisture() * 100;
+
+					ThousandHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
+					// double fmc1000 = ThousandHourFM[i][j].medianRadialMoisture() * 100;
+				}
+			}
+
+			printf("Done\t", t);
+		}
 	}
 }
 

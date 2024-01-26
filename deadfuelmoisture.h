@@ -399,6 +399,7 @@ public:
 	);
 
 	// Methods for updating the fuel moisture condition
+	#pragma acc routine seq
 	bool update(
 		int     year,
 		int     month,
@@ -414,6 +415,7 @@ public:
 		bool prcpAsAmnt = false
 	);
 
+	#pragma acc routine seq
 	bool update(
 		double  et,
 		double  at,
@@ -455,11 +457,13 @@ public:
 
 	// For those who want to experiment with the model parameters...
 	void initializeStick(void);
+#pragma acc routine seq
 	void setAdsorptionRate(double adsorptionRate);
 	void setAllowRainstorm(bool allow = true);
 	void setAllowRainfall2(bool allow = true);
 	void setDesorptionRate(double desorptionRate = 0.06);
 	void setDiffusivitySteps(int diffusivitySteps);
+#pragma acc routine seq
 	void setMaximumLocalMoisture(double localMaxMc = 0.6);
 	void setMoistureSteps(int moistureSteps);
 	void setPertubateColumn(bool pertubate = true);
@@ -471,6 +475,7 @@ public:
 	void setStickLength(double stickLength = 41.0);
 	void setStickNodes(int stickNodes = 11);
 	void setWaterFilmContribution(double waterFilm = 0.0);
+#pragma acc routine seq
 	void setMoisture(float initFM);
 	double eqmc(double fTemp, double fRH);
 	void initializeParameters(double radius, const std::string& name);

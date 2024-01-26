@@ -92,7 +92,6 @@ const double DeadFuelMoisture::Scr = 0.285714;
 DeadFuelMoisture::DeadFuelMoisture(double radius, const string& name)
 {
 	initializeParameters(radius, name);
-	return;
 }
 
 DeadFuelMoisture::~DeadFuelMoisture()
@@ -1226,7 +1225,6 @@ void DeadFuelMoisture::setStickNodes(int stickNodes)
 void DeadFuelMoisture::setWaterFilmContribution(double waterFilm)
 {
 	m_wfilm = waterFilm;
-	return;
 }
 
 
@@ -1237,15 +1235,10 @@ void DeadFuelMoisture::setWaterFilmContribution(double waterFilm)
 */
 void DeadFuelMoisture::setMoisture(float initFM)
 {
-
 	for (int i = 0; i < m_nodes; i++)
 	{
 		m_w[i] = initFM;
-
 	}
-	return;
-
-
 }
 //------------------------------------------------------------------------------
 /*! \brief Access to prevailing state for most recent update.
