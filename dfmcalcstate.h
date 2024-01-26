@@ -5,8 +5,8 @@
 class DFMCalcState
 {
 public:
-	DFMCalcState();
-	DFMCalcState(const DFMCalcState& rhs);
+	DFMCalcState() = default;
+	DFMCalcState(const DFMCalcState& rhs) = default;
 	~DFMCalcState();
 
 	bool  ReadState(FILE* in);
@@ -45,8 +45,8 @@ public:
 
 	// Stick moisture condition variables derived in update(): need stored for diffusivity
 	short     m_nodes;    //!< Number of stick nodes in the radial direction. just for knowing how big vectors are when stored
-	std::vector<float> m_t; //!< Array of nodal temperatures (oC).
-	std::vector<float> m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
-	std::vector<float> m_d; //!< Array of nodal bound water diffusivities (cm2/h).
-	std::vector<float> m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
+	float* m_t; //!< Array of nodal temperatures (oC).
+	float* m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
+	float* m_d; //!< Array of nodal bound water diffusivities (cm2/h).
+	float* m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
 };

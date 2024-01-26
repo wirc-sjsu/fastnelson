@@ -25,6 +25,8 @@ ln -s ../weather_CHOC1_2022.csv ./data.csv
 
 
 ```
+cd nelson_model/
+
 module load cmake-3.25.1-gcc-10.2.0-sgz3pso
 module load nvhpc/23.11
 

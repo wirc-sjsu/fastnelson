@@ -33,7 +33,6 @@
 #include <iostream>
 #include <ostream>
 #include <string>
-#include <vector>
 #include <string.h>
 
 // Custom include files
@@ -345,8 +344,8 @@ class DeadFuelMoisture
 
 	// Friends
 public:
-	friend std::ostream& operator<<(std::ostream& output, const DeadFuelMoisture& r);
-	friend std::istream& operator>>(std::istream& input, DeadFuelMoisture& r);
+	//friend std::ostream& operator<<(std::ostream& output, const DeadFuelMoisture& r);
+	//friend std::istream& operator>>(std::istream& input, DeadFuelMoisture& r);
 
 	// Public methods
 public:
@@ -355,9 +354,8 @@ public:
 	// Virtual destructor permits subclassing
 	virtual ~DeadFuelMoisture(void);
 	// Copy constructor
-	DeadFuelMoisture(const DeadFuelMoisture& rhs);
-	// Assignment operator
-	const DeadFuelMoisture& operator=(const DeadFuelMoisture& rhs);
+	DeadFuelMoisture(const DeadFuelMoisture& rhs) = default;
+
 	const char* className(void) const;
 	// Static convenience functions
 	static DeadFuelMoisture* createDeadFuelMoisture1(const std::string& name = "");
@@ -401,7 +399,6 @@ public:
 	);
 
 	// Methods for updating the fuel moisture condition
-	#pragma acc routine seq
 	bool update(
 		int     year,
 		int     month,
@@ -417,7 +414,6 @@ public:
 		bool prcpAsAmnt = false
 	);
 
-	#pragma acc routine seq
 	bool update(
 		double  et,
 		double  at,
@@ -435,12 +431,8 @@ public:
 	std::string name(void) const;
 	double meanMoisture(void) const;
 	double meanWtdMoisture(void) const;
-
-	// #pragma acc routine seq
 	double medianRadialMoisture(void) const;
-	
 	double meanWtdTemperature(void) const;
-
 	double pptRate(void) const;
 	int state(void) const;
 	const char* stateName(void) const;
@@ -549,8 +541,8 @@ protected:
 	// Intermediate stick variables derived in initializeStick()
 	double  m_dx;       //!< Internodal radial distance (cm).
 	double  m_wmax;     //!< Maximum possible stick moisture content (g water/g dry fuel).
-	std::vector<double> m_x; //!< Array of nodal radial distances from stick center (cm).
-	std::vector<double> m_v; //!< Array of nodal volume weighting fractions (cm3 node/cm3 stick).
+	double* m_x; //!< Array of nodal radial distances from stick center (cm).
+	double* m_v; //!< Array of nodal volume weighting fractions (cm3 node/cm3 stick).
 
 	// Optimization factors derived in initializeStick()
 	double  m_amlf;     //!< \a aml optimization factor.
@@ -591,19 +583,19 @@ protected:
 	double  m_sem;      //!< Stick equilibrium moisture content (g water/g dry fuel).
 	double  m_wfilm;    //!< Amount of water film (0 or \a m_wfilmk) (g water/g dry fuel).
 	double  m_elapsed;  //!< Total simulation elapsed time (h).
-	std::vector<double> m_t; //!< Array of nodal temperatures (oC).
-	std::vector<double> m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
-	std::vector<double> m_d; //!< Array of nodal bound water diffusivities (cm2/h).
-	std::vector<double> m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
+	double* m_t; //!< Array of nodal temperatures (oC).
+	double* m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
+	double* m_d; //!< Array of nodal bound water diffusivities (cm2/h).
+	double* m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
 	long    m_updates;  //!< Number of calls made to update().
 	int m_state;  //!< Prevailing dead fuel moisture state.
 	int     m_randseed; //!< If not zero, nodal temperature, saturation, and moisture contents are pertubated by some small amount. If < 0, uses system clock for seed.
-	std::vector<double> m_Ttold; //!< Temporary array of nodal temperatures (oC).
-	std::vector<double> m_Tsold; //!< Temporary array of nodal fiber saturation points (g water/g dry fuel).
-	std::vector<double> m_Twold; //!< Temporary array of nodal moisture contents (g water/g dry fuel).
-	std::vector<double> m_Tv;    //!< Temporary array used to redistribute nodal temperatures
-	std::vector<double> m_To;    //!< Temporary array used to redistribute moisture contents
-	std::vector<double> m_Tg;    //!< Temporary array of nodal free water transport coefficients
+	double* m_Ttold; //!< Temporary array of nodal temperatures (oC).
+	double* m_Tsold; //!< Temporary array of nodal fiber saturation points (g water/g dry fuel).
+	double* m_Twold; //!< Temporary array of nodal moisture contents (g water/g dry fuel).
+	double* m_Tv;    //!< Temporary array used to redistribute nodal temperatures
+	double* m_To;    //!< Temporary array used to redistribute moisture contents
+	double* m_Tg;    //!< Temporary array of nodal free water transport coefficients
 };
 
 

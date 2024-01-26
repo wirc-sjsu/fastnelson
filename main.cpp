@@ -6,35 +6,43 @@
 #include "deadfuelmoisture.h"
 #include "timer.h"
 
+using namespace std;
+
 DeadFuelMoisture OneHourFM;
 DeadFuelMoisture TenHourFM;
 DeadFuelMoisture HundredHourFM;
 DeadFuelMoisture ThousandHourFM;
 
-void NelsonModel()
+vector<vector<double>> ReadFile(const string& filename = "data.csv")
 {
 	double fmc1 = 0, fmc10 = 0, fmc100 = 0, fmc1000 = 0;
-	double year, month, day, hour, temp, rh, sr, ppt, bpr = 0.02179999999;
 	// Read CSV file
-	std::ifstream file("data.csv");
+	ifstream file("data.csv");
 	if (!file.is_open())
 	{
-		std::cout << "Error opening file" << std::endl;
-		return;
+		cout << "Error opening file" << endl;
+		exit(EXIT_FAILURE);
 	}
-	std::vector<std::vector<double>> data;
-	std::string line, word;
+	vector<vector<double>> data;
+	string line, word;
 	while (getline(file, line))
 	{
-		std::vector<double> row;
-		std::stringstream ss(line);
+		vector<double> row;
+		stringstream ss(line);
 		while (getline(ss, word, ','))
 		{
-			row.push_back(std::stod(word));
+			row.push_back(stod(word));
 		}
 		data.push_back(row);
 	}
 	file.close();
+
+	return data;
+}
+
+void NelsonModel()
+{
+	auto data = ReadFile();
 
 	// Initialize FM models
 	OneHourFM.initializeParameters(0.2, "One Hour");
@@ -57,9 +65,9 @@ void NelsonModel()
 	HundredHourFM.setMoisture(data[0][8] / 100.);
 	ThousandHourFM.setMoisture(data[0][8] / 100.);
 
-	// Loop through each weather row and run the Nelson model
 	const int N = data.size();
-	#pragma acc parallel loop
+	double year, month, day, hour, temp, rh, sr, ppt, bpr = 0.02179999999;
+
 	for (int i = 1; i < N; i++)
 	{
 		double year = data[i][0];
@@ -73,16 +81,16 @@ void NelsonModel()
 		double fm = data[i][8];
 
 		OneHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		// double fmc1 = OneHourFM.medianRadialMoisture() * 100;
+		double fmc1 = OneHourFM.medianRadialMoisture() * 100;
 
 		TenHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		// double fmc10 = TenHourFM.medianRadialMoisture() * 100;
+		double fmc10 = TenHourFM.medianRadialMoisture() * 100;
 
 		HundredHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		// double fmc100 = HundredHourFM.medianRadialMoisture() * 100;
+		double fmc100 = HundredHourFM.medianRadialMoisture() * 100;
 
 		ThousandHourFM.update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-		// double fmc1000 = ThousandHourFM.medianRadialMoisture() * 100;
+		double fmc1000 = ThousandHourFM.medianRadialMoisture() * 100;
 
 		printf(">> Iteration %d <<\n", i);
 		printf("1-h FM:    Nelson = %4.4f \n", fmc1);
