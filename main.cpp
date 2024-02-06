@@ -3,18 +3,23 @@
 #include <sstream>
 #include <vector>
 #include <string>
+#include <cstdio>
 #include "deadfuelmoisture.h"
 #include "timer.h"
+#include "device_vector.h"
 
 using namespace std;
 
 using vDFM = vector<DeadFuelMoisture>;
 using vvDFM = vector<vDFM>;
 
-vector<vector<double>> ReadFile(const string &filename = "data.csv")
+using vd = vector<double>;
+using vvd = vector<vd>;
+
+// Read CSV file
+vector<vector<double>> ReadFile(const string& filename = "data.csv")
 {
 	double fmc1 = 0, fmc10 = 0, fmc100 = 0, fmc1000 = 0;
-	// Read CSV file
 	ifstream file("data.csv");
 	if (!file.is_open())
 	{
@@ -41,20 +46,26 @@ vector<vector<double>> ReadFile(const string &filename = "data.csv")
 void NelsonModel()
 {
 	auto data = ReadFile();
-	const int T = data.size(), N = 500, M = 500; // T timesteps, NxM Grid
+	const int T = data.size(), N = 1, M = 1; // T timesteps, NxM Grid
 
 	printf("Memory Allocation Beginning...\n");
 
-	vvDFM OneHourFM(N, vDFM(M, {0.2, "One Hour"}));
-	vvDFM TenHourFM(N, vDFM(M, {0.64, "Ten Hour"}));
-	vvDFM HundredHourFM(N, vDFM(M, {2.0, "Hundred Hour"}));
-	vvDFM ThousandHourFM(N, vDFM(M, {6.4, "Thousand Hour"}));
+	vvDFM OneHourFM(N, vDFM(M, { 0.2, "One Hour" }));
+	vvDFM TenHourFM(N, vDFM(M, { 0.64, "Ten Hour" }));
+	vvDFM HundredHourFM(N, vDFM(M, { 2.0, "Hundred Hour" }));
+	vvDFM ThousandHourFM(N, vDFM(M, { 6.4, "Thousand Hour" }));
 
-	printf("Memory Allocation Done.\n");
+	//TODO: Fix this
+	vector<vvd> oneHourMedians(T, vvd(N, vd(M))); // TxNxM
+	vector<vvd> tenHourMedians(T, vvd(N, vd(M))); // TxNxM
+	vector<vvd> hundredHourMedians(T, vvd(N, vd(M))); // TxNxM
+	vector<vvd> thousandHourMedians(T, vvd(N, vd(M))); // TxNxM
 
-	#pragma acc data copy(OneHourFM, TenHourFM, HundredHourFM, ThousandHourFM) copyin(data)
+	printf("Memory Allocation Done.\n\n");
+
+#pragma acc data copy(OneHourFM, TenHourFM, HundredHourFM, ThousandHourFM) copyin(data)
 	{
-		#pragma acc parallel loop collapse(2)
+#pragma acc parallel loop collapse(2)
 		for (int i = 0; i < N; ++i)
 		{
 			for (int j = 0; j < M; ++j)
@@ -80,7 +91,7 @@ void NelsonModel()
 		for (int t = 0; t < T; ++t)
 		{
 			Timer timer;
-			printf("Timestep: %d/%d...", t, T);
+			printf("\nTimestep: %d/%d...", (t+1), T);
 
 			double year = data[t][0];
 			double month = data[t][1];
@@ -93,28 +104,53 @@ void NelsonModel()
 			double fm = data[t][8];
 			double bpr = 0.02179999999;
 
-			#pragma acc parallel loop collapse(2)
+#pragma acc parallel loop collapse(2)
 			for (int i = 0; i < N; ++i)
 			{
 				for (int j = 0; j < M; ++j)
 				{
 					OneHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-					// double fmc1 = OneHourFM[i][j].medianRadialMoisture() * 100;
+					oneHourMedians[t][i][j] = OneHourFM[i][j].medianRadialMoisture() * 100.0;
 
 					TenHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-					// double fmc10 = TenHourFM[i][j].medianRadialMoisture() * 100;
+					tenHourMedians[t][i][j] = TenHourFM[i][j].medianRadialMoisture() * 100.0;
 
 					HundredHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-					// double fmc100 = HundredHourFM[i][j].medianRadialMoisture() * 100;
+					hundredHourMedians[t][i][j] = HundredHourFM[i][j].medianRadialMoisture() * 100.0;
 
 					ThousandHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-					// double fmc1000 = ThousandHourFM[i][j].medianRadialMoisture() * 100;
+					thousandHourMedians[t][i][j] = ThousandHourFM[i][j].medianRadialMoisture() * 100.0;
 				}
 			}
+			// double fmc1 = OneHourFM[0][0].medianRadialMoisture() * 100;
+			// double fmc10 = TenHourFM[0][0].medianRadialMoisture() * 100;
+			// double fmc100 = HundredHourFM[0][0].medianRadialMoisture() * 100;
+			// double fmc1000 = ThousandHourFM[0][0].medianRadialMoisture() * 100;
 
-			printf("Done\t", t);
+			printf("\tDone\n");
+			// printf("\t1-h FM:    Nelson = %4.4f \n", fmc1);
+			// printf("\t10-h FM:   Nelson = %4.4f Observation = %4.4f\n", fmc10, fm);
+			// printf("\t100-h FM:  Nelson = %4.4f \n", fmc100);
+			// printf("\t1000-h FM: Nelson = %4.4f \n", fmc1000);
 		}
 	}
+
+	for (int t = 0; t < T; ++t)
+	{
+		double fmc1 = oneHourMedians[t][0][0];
+		double fmc10 = tenHourMedians[t][0][0];
+		double fmc100 = hundredHourMedians[t][0][0];
+		double fmc1000 = thousandHourMedians[t][0][0];
+
+		double fm = data[t][8];
+
+		printf("\t1-h FM:    Nelson = %4.4f \n", fmc1);
+		printf("\t10-h FM:   Nelson = %4.4f Observation = %4.4f\n", fmc10, fm);
+		printf("\t100-h FM:  Nelson = %4.4f \n", fmc100);
+		printf("\t1000-h FM: Nelson = %4.4f \n", fmc1000);
+		printf("\n\n");
+	}
+
 }
 
 int main()

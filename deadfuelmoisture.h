@@ -354,7 +354,7 @@ public:
 	// Virtual destructor permits subclassing
 	virtual ~DeadFuelMoisture(void);
 	// Copy constructor
-	DeadFuelMoisture(const DeadFuelMoisture& rhs) = default;
+	DeadFuelMoisture(const DeadFuelMoisture& rhs);
 
 	const char* className(void) const;
 	// Static convenience functions
@@ -399,7 +399,7 @@ public:
 	);
 
 	// Methods for updating the fuel moisture condition
-	#pragma acc routine seq
+#pragma acc routine seq
 	bool update(
 		int     year,
 		int     month,
@@ -415,7 +415,7 @@ public:
 		bool prcpAsAmnt = false
 	);
 
-	#pragma acc routine seq
+#pragma acc routine seq
 	bool update(
 		double  et,
 		double  at,
@@ -433,6 +433,7 @@ public:
 	std::string name(void) const;
 	double meanMoisture(void) const;
 	double meanWtdMoisture(void) const;
+#pragma acc routine seq
 	double medianRadialMoisture(void) const;
 	double meanWtdTemperature(void) const;
 	double pptRate(void) const;
@@ -601,6 +602,8 @@ protected:
 	double* m_Tv;    //!< Temporary array used to redistribute nodal temperatures
 	double* m_To;    //!< Temporary array used to redistribute moisture contents
 	double* m_Tg;    //!< Temporary array of nodal free water transport coefficients
+
+	double* temp;
 };
 
 

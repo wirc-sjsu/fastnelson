@@ -120,6 +120,103 @@ DeadFuelMoisture::~DeadFuelMoisture()
 		delete[] m_To;
 	if (m_Tg)
 		delete[] m_Tg;
+	if (temp)
+		delete[] temp;
+}
+
+DeadFuelMoisture::DeadFuelMoisture(const DeadFuelMoisture& r)
+{
+	// printf("DFM Copy Constructor\n");
+
+	//m_semTime   = r.m_semTime;
+	m_density = r.m_density;
+	m_dSteps = r.m_dSteps;
+	m_hc = r.m_hc;
+	m_length = r.m_length;
+	m_name = r.m_name;
+	m_nodes = r.m_nodes;
+	m_radius = r.m_radius;
+	m_rai0 = r.m_rai0;
+	m_rai1 = r.m_rai1;
+	m_stca = r.m_stca;
+	m_stcd = r.m_stcd;
+	m_mSteps = r.m_mSteps;
+	m_stv = r.m_stv;
+	m_wfilmk = r.m_wfilmk;
+	m_wmx = r.m_wmx;
+	m_allowRainfall2 = r.m_allowRainfall2;
+	m_allowRainstorm = r.m_allowRainstorm;
+	m_pertubateColumn = r.m_pertubateColumn;
+	m_rampRai0 = r.m_rampRai0;
+	m_dx = r.m_dx;
+	m_wmax = r.m_wmax;
+
+	m_x = new double[r.m_nodes];
+	m_v = new double[r.m_nodes];
+	for (int i = 0; i < r.m_nodes; ++i)
+	{
+		m_x[i] = r.m_x[i];
+		m_v[i] = r.m_v[i];
+	}
+
+	m_amlf = r.m_amlf;
+	m_capf = r.m_capf;
+	m_hwf = r.m_hwf;
+	m_dx_2 = r.m_dx_2;
+	m_vf = r.m_vf;
+	m_bp0 = r.m_bp0;
+	m_ha0 = r.m_ha0;
+	m_rc0 = r.m_rc0;
+	m_sv0 = r.m_sv0;
+	m_ta0 = r.m_ta0;
+	m_init = r.m_init;
+	m_bp1 = r.m_bp1;
+	m_et = r.m_et;
+	m_ha1 = r.m_ha1;
+	m_rc1 = r.m_rc1;
+	m_sv1 = r.m_sv1;
+	m_ta1 = r.m_ta1;
+	m_ddt = r.m_ddt;
+	m_mdt = r.m_mdt;
+	m_mdt_2 = r.m_mdt_2;
+	m_pptrate = r.m_pptrate;
+	m_ra0 = r.m_ra0;
+	m_ra1 = r.m_ra1;
+	m_rdur = r.m_rdur;
+	m_sf = r.m_sf;
+	m_hf = r.m_hf;
+	m_wsa = r.m_wsa;
+	m_sem = r.m_sem;
+	m_wfilm = r.m_wfilm;
+	m_elapsed = r.m_elapsed;
+
+	m_t = new double[r.m_nodes];
+	m_s = new double[r.m_nodes];
+	m_d = new double[r.m_nodes];
+	m_w = new double[r.m_nodes];
+	m_x = new double[r.m_nodes];
+
+	for (int i = 0; i < r.m_nodes; ++i)
+	{
+		m_t[i] = r.m_t[i];
+		m_s[i] = r.m_s[i];
+		m_d[i] = r.m_d[i];
+		m_w[i] = r.m_w[i];
+	}
+
+	m_updates = r.m_updates;
+	m_state = r.m_state;
+	m_randseed = r.m_randseed;
+
+	m_Twold = new double[r.m_nodes];
+	m_Ttold = new double[r.m_nodes];
+	m_Tsold = new double[r.m_nodes];
+	m_Tv = new double[r.m_nodes];
+	m_To = new double[r.m_nodes];
+	m_Tg = new double[r.m_nodes];
+	temp = new double[r.m_nodes];
+
+	return;
 }
 
 //------------------------------------------------------------------------------
@@ -763,14 +860,14 @@ void DeadFuelMoisture::initializeStick(void)
 
 	// Maximum possible stick moisture content (g/g)
 	m_wmax = (1. / m_density) - (1. / 1.53);
-
-
+	
 	m_t = new double[m_nodes];
 	m_s = new double[m_nodes];
 	m_d = new double[m_nodes];
 	m_w = new double[m_nodes];
 	m_x = new double[m_nodes];
 
+	temp = new double[m_nodes];
 	// Initialize ambient air temperature to 20 oC
 	std::fill(m_t, m_t + m_nodes, 20.0);
 
@@ -938,9 +1035,31 @@ profile (g/g).
 // #pragma acc routine seq
 double DeadFuelMoisture::medianRadialMoisture() const
 {
+#if 1
+	for (int i = 0; i < m_nodes; ++i)
+	{
+		temp[i] = m_w[i];
+	}
+
+	for (int i = 0; i < m_nodes - 1; i++)
+	{
+		int min_idx = i;
+		for (int j = i + 1; j < m_nodes; j++)
+		{
+			if (temp[j] < temp[min_idx])
+				min_idx = j;
+		}
+		auto tmp = temp[i];
+		temp[i] = temp[min_idx];
+		temp[min_idx] = tmp;
+	}
+	const double res = temp[m_nodes / 2];
+	return res;
+#else
 	std::vector<double> temp(m_w, m_w + m_nodes);
 	std::sort(temp.begin(), temp.end());
 	return temp[m_nodes / 2];
+#endif
 
 	//std::sort(m_w, m_w + m_nodes);
 	//return m_w[m_nodes / 2];
@@ -1168,16 +1287,16 @@ void DeadFuelMoisture::setRampRai0(bool ramp)
 
 void DeadFuelMoisture::setRandomSeed(int randseed)
 {
-	m_randseed = randseed;
-	if (m_randseed > 0)
-	{
-		srand((unsigned int)m_randseed);
-	}
-	else if (m_randseed < 0)
-	{
-		srand((unsigned int)time(NULL));
-	}
-	return;
+	//m_randseed = randseed;
+	//if (m_randseed > 0)
+	//{
+	//	srand((unsigned int)m_randseed);
+	//}
+	//else if (m_randseed < 0)
+	//{
+	//	srand((unsigned int)time(NULL));
+	//}
+	//return;
 }
 
 //------------------------------------------------------------------------------
@@ -2112,195 +2231,195 @@ void DeadFuelMoisture::zero(void)
 	\return Reference to the output stream.
  */
 
-//ostream& operator<<(ostream& output, const DeadFuelMoisture& r)
-//{
-//	output << "m_JDay " << r.m_Jday << "\n"
-//		<< "m_density " << r.m_density << "\n"
-//		<< "m_dSteps " << r.m_dSteps << "\n"
-//		<< "m_hc " << r.m_hc << "\n"
-//		<< "m_length " << r.m_length << "\n"
-//		<< "m_name " << r.m_name << "\n"
-//		<< "m_nodes " << r.m_nodes << "\n"
-//		<< "m_radius " << r.m_radius << "\n"
-//		<< "m_rai0 " << r.m_rai0 << "\n"
-//		<< "m_rai1 " << r.m_rai1 << "\n"
-//		<< "m_stca " << r.m_stca << "\n"
-//		<< "m_stcd " << r.m_stcd << "\n"
-//		<< "m_mSteps " << r.m_mSteps << "\n"
-//		<< "m_stv " << r.m_stv << "\n"
-//		<< "m_wfilmk " << r.m_wfilmk << "\n"
-//		<< "m_wmx " << r.m_wmx << "\n"
-//		<< "m_dx " << r.m_dx << "\n"
-//		<< "m_wmax " << r.m_wmax << "\n";
-//		//<< "m_x (" << r.m_x.size() << ") ";
-//	for (int i=0; i<r.m_nodes; ++i)
-//	{
-//		output << " " << r.m_x[i];
-//	}
-//	output << "\nm_v (" << r.m_v.size() << ") ";
-//	for (it = r.m_v.begin(); it != r.m_v.end(); it++)
-//	{
-//		output << " " << *it;
-//	}
-//	output << "\nm_amlf " << r.m_amlf << "\n"
-//		<< "m_capf " << r.m_capf << "\n"
-//		<< "m_hwf " << r.m_hwf << "\n"
-//		<< "m_dx_2 " << r.m_dx_2 << "\n"
-//		<< "m_vf " << r.m_vf << "\n"
-//		<< "m_bp0 " << r.m_bp0 << "\n"
-//		<< "m_ha0 " << r.m_ha0 << "\n"
-//		<< "m_rc0 " << r.m_rc0 << "\n"
-//		<< "m_sv0 " << r.m_sv0 << "\n"
-//		<< "m_ta0 " << r.m_ta0 << "\n"
-//		<< "m_init " << r.m_init << "\n"
-//		<< "m_bp1 " << r.m_bp1 << "\n"
-//		<< "m_et " << r.m_et << "\n"
-//		<< "m_ha1 " << r.m_ha1 << "\n"
-//		<< "m_rc1 " << r.m_rc1 << "\n"
-//		<< "m_sv1 " << r.m_sv1 << "\n"
-//		<< "m_ta1 " << r.m_ta1 << "\n"
-//		<< "m_ddt " << r.m_ddt << "\n"
-//		<< "m_mdt " << r.m_mdt << "\n"
-//		<< "m_mdt_2 " << r.m_mdt_2 << "\n"
-//		<< "m_pptrate " << r.m_pptrate << "\n"
-//		<< "m_ra0 " << r.m_ra0 << "\n"
-//		<< "m_ra1 " << r.m_ra1 << "\n"
-//		<< "m_rdur " << r.m_rdur << "\n"
-//		<< "m_sf " << r.m_sf << "\n"
-//		<< "m_hf " << r.m_hf << "\n"
-//		<< "m_wsa " << r.m_wsa << "\n"
-//		<< "m_sem " << r.m_sem << "\n"
-//		<< "m_wfilm " << r.m_wfilm << "\n"
-//		<< "m_elapsed " << r.m_elapsed << "\n"
-//		<< "m_t " << r.m_t.size() << " ";
-//	for (it = r.m_t.begin(); it != r.m_t.end(); it++)
-//	{
-//		output << " " << *it;
-//	}
-//	output << "\nm_s " << r.m_s.size() << " ";
-//	for (it = r.m_s.begin(); it != r.m_s.end(); it++)
-//	{
-//		output << " " << *it;
-//	}
-//	output << "\nm_d " << r.m_d.size() << " ";
-//	for (it = r.m_d.begin(); it != r.m_d.end(); it++)
-//	{
-//		output << " " << *it;
-//	}
-//	output << "\nm_w " << r.m_w.size() << " ";
-//	for (it = r.m_w.begin(); it != r.m_w.end(); it++)
-//	{
-//		output << " " << *it;
-//	}
-//	output << "\nm_updates " << r.m_updates << "\n"
-//		<< "m_state " << r.m_state << "\n"
-//		<< "m_randseed " << r.m_randseed << "\n";
-//	return(output);
-//}
+ //ostream& operator<<(ostream& output, const DeadFuelMoisture& r)
+ //{
+ //	output << "m_JDay " << r.m_Jday << "\n"
+ //		<< "m_density " << r.m_density << "\n"
+ //		<< "m_dSteps " << r.m_dSteps << "\n"
+ //		<< "m_hc " << r.m_hc << "\n"
+ //		<< "m_length " << r.m_length << "\n"
+ //		<< "m_name " << r.m_name << "\n"
+ //		<< "m_nodes " << r.m_nodes << "\n"
+ //		<< "m_radius " << r.m_radius << "\n"
+ //		<< "m_rai0 " << r.m_rai0 << "\n"
+ //		<< "m_rai1 " << r.m_rai1 << "\n"
+ //		<< "m_stca " << r.m_stca << "\n"
+ //		<< "m_stcd " << r.m_stcd << "\n"
+ //		<< "m_mSteps " << r.m_mSteps << "\n"
+ //		<< "m_stv " << r.m_stv << "\n"
+ //		<< "m_wfilmk " << r.m_wfilmk << "\n"
+ //		<< "m_wmx " << r.m_wmx << "\n"
+ //		<< "m_dx " << r.m_dx << "\n"
+ //		<< "m_wmax " << r.m_wmax << "\n";
+ //		//<< "m_x (" << r.m_x.size() << ") ";
+ //	for (int i=0; i<r.m_nodes; ++i)
+ //	{
+ //		output << " " << r.m_x[i];
+ //	}
+ //	output << "\nm_v (" << r.m_v.size() << ") ";
+ //	for (it = r.m_v.begin(); it != r.m_v.end(); it++)
+ //	{
+ //		output << " " << *it;
+ //	}
+ //	output << "\nm_amlf " << r.m_amlf << "\n"
+ //		<< "m_capf " << r.m_capf << "\n"
+ //		<< "m_hwf " << r.m_hwf << "\n"
+ //		<< "m_dx_2 " << r.m_dx_2 << "\n"
+ //		<< "m_vf " << r.m_vf << "\n"
+ //		<< "m_bp0 " << r.m_bp0 << "\n"
+ //		<< "m_ha0 " << r.m_ha0 << "\n"
+ //		<< "m_rc0 " << r.m_rc0 << "\n"
+ //		<< "m_sv0 " << r.m_sv0 << "\n"
+ //		<< "m_ta0 " << r.m_ta0 << "\n"
+ //		<< "m_init " << r.m_init << "\n"
+ //		<< "m_bp1 " << r.m_bp1 << "\n"
+ //		<< "m_et " << r.m_et << "\n"
+ //		<< "m_ha1 " << r.m_ha1 << "\n"
+ //		<< "m_rc1 " << r.m_rc1 << "\n"
+ //		<< "m_sv1 " << r.m_sv1 << "\n"
+ //		<< "m_ta1 " << r.m_ta1 << "\n"
+ //		<< "m_ddt " << r.m_ddt << "\n"
+ //		<< "m_mdt " << r.m_mdt << "\n"
+ //		<< "m_mdt_2 " << r.m_mdt_2 << "\n"
+ //		<< "m_pptrate " << r.m_pptrate << "\n"
+ //		<< "m_ra0 " << r.m_ra0 << "\n"
+ //		<< "m_ra1 " << r.m_ra1 << "\n"
+ //		<< "m_rdur " << r.m_rdur << "\n"
+ //		<< "m_sf " << r.m_sf << "\n"
+ //		<< "m_hf " << r.m_hf << "\n"
+ //		<< "m_wsa " << r.m_wsa << "\n"
+ //		<< "m_sem " << r.m_sem << "\n"
+ //		<< "m_wfilm " << r.m_wfilm << "\n"
+ //		<< "m_elapsed " << r.m_elapsed << "\n"
+ //		<< "m_t " << r.m_t.size() << " ";
+ //	for (it = r.m_t.begin(); it != r.m_t.end(); it++)
+ //	{
+ //		output << " " << *it;
+ //	}
+ //	output << "\nm_s " << r.m_s.size() << " ";
+ //	for (it = r.m_s.begin(); it != r.m_s.end(); it++)
+ //	{
+ //		output << " " << *it;
+ //	}
+ //	output << "\nm_d " << r.m_d.size() << " ";
+ //	for (it = r.m_d.begin(); it != r.m_d.end(); it++)
+ //	{
+ //		output << " " << *it;
+ //	}
+ //	output << "\nm_w " << r.m_w.size() << " ";
+ //	for (it = r.m_w.begin(); it != r.m_w.end(); it++)
+ //	{
+ //		output << " " << *it;
+ //	}
+ //	output << "\nm_updates " << r.m_updates << "\n"
+ //		<< "m_state " << r.m_state << "\n"
+ //		<< "m_randseed " << r.m_randseed << "\n";
+ //	return(output);
+ //}
 
-//------------------------------------------------------------------------------
-/*! \brief DeadFuelMoisture stream extraction operator.
+ //------------------------------------------------------------------------------
+ /*! \brief DeadFuelMoisture stream extraction operator.
 
-	The DeadFuelMoisture input format must be "yyyy/mm/dd hh:mm:ss.sss".
+	 The DeadFuelMoisture input format must be "yyyy/mm/dd hh:mm:ss.sss".
 
-	\param[in] input    Reference to the input stream.
-	\param[in] r        Reference to the DeadFuelMoisture instance.
+	 \param[in] input    Reference to the input stream.
+	 \param[in] r        Reference to the DeadFuelMoisture instance.
 
-	\relates DeadFuelMoisture
+	 \relates DeadFuelMoisture
 
-	\todo Test this!
+	 \todo Test this!
 
-	\return Reference to the input stream.
- */
+	 \return Reference to the input stream.
+  */
 
-//istream& operator>>(istream& input, DeadFuelMoisture& r)
-//{
-//	string vname;
-//	int i, n;
-//	input >> vname >> r.m_Jday;
-//	input >> vname >> r.m_density;
-//	input >> vname >> r.m_dSteps;
-//	input >> vname >> r.m_hc;
-//	input >> vname >> r.m_length;
-//	input >> vname >> r.m_name;
-//	input >> vname >> r.m_nodes;
-//	input >> vname >> r.m_radius;
-//	input >> vname >> r.m_rai0;
-//	input >> vname >> r.m_rai1;
-//	input >> vname >> r.m_stca;
-//	input >> vname >> r.m_stcd;
-//	input >> vname >> r.m_mSteps;
-//	input >> vname >> r.m_stv;
-//	input >> vname >> r.m_wfilmk;
-//	input >> vname >> r.m_wmx;
-//	input >> vname >> r.m_dx;
-//	input >> vname >> r.m_wmax;
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_x[i];
-//	}
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_v[i];
-//	}
-//	input >> vname >> r.m_amlf;
-//	input >> vname >> r.m_capf;
-//	input >> vname >> r.m_hwf;
-//	input >> vname >> r.m_dx_2;
-//	input >> vname >> r.m_vf;
-//	input >> vname >> r.m_bp0;
-//	input >> vname >> r.m_ha0;
-//	input >> vname >> r.m_rc0;
-//	input >> vname >> r.m_sv0;
-//	input >> vname >> r.m_ta0;
-//	input >> vname >> r.m_init;
-//	input >> vname >> r.m_bp1;
-//	input >> vname >> r.m_et;
-//	input >> vname >> r.m_ha1;
-//	input >> vname >> r.m_rc1;
-//	input >> vname >> r.m_sv1;
-//	input >> vname >> r.m_ta1;
-//	input >> vname >> r.m_ddt;
-//	input >> vname >> r.m_mdt;
-//	input >> vname >> r.m_mdt_2;
-//	input >> vname >> r.m_pptrate;
-//	input >> vname >> r.m_ra0;
-//	input >> vname >> r.m_ra1;
-//	input >> vname >> r.m_rdur;
-//	input >> vname >> r.m_sf;
-//	input >> vname >> r.m_hf;
-//	input >> vname >> r.m_wsa;
-//	input >> vname >> r.m_sem;
-//	input >> vname >> r.m_wfilm;
-//	input >> vname >> r.m_elapsed;
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_t[i];
-//	}
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_s[i];
-//	}
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_d[i];
-//	}
-//	input >> vname >> n;
-//	for (i = 0; i < n; i++)
-//	{
-//		input >> r.m_w[i];
-//	}
-//	input >> vname >> r.m_updates;
-//	input >> vname >> n;
-//	r.m_state = n;
-//	input >> vname >> r.m_randseed;
-//	return(input);
-//}
+  //istream& operator>>(istream& input, DeadFuelMoisture& r)
+  //{
+  //	string vname;
+  //	int i, n;
+  //	input >> vname >> r.m_Jday;
+  //	input >> vname >> r.m_density;
+  //	input >> vname >> r.m_dSteps;
+  //	input >> vname >> r.m_hc;
+  //	input >> vname >> r.m_length;
+  //	input >> vname >> r.m_name;
+  //	input >> vname >> r.m_nodes;
+  //	input >> vname >> r.m_radius;
+  //	input >> vname >> r.m_rai0;
+  //	input >> vname >> r.m_rai1;
+  //	input >> vname >> r.m_stca;
+  //	input >> vname >> r.m_stcd;
+  //	input >> vname >> r.m_mSteps;
+  //	input >> vname >> r.m_stv;
+  //	input >> vname >> r.m_wfilmk;
+  //	input >> vname >> r.m_wmx;
+  //	input >> vname >> r.m_dx;
+  //	input >> vname >> r.m_wmax;
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_x[i];
+  //	}
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_v[i];
+  //	}
+  //	input >> vname >> r.m_amlf;
+  //	input >> vname >> r.m_capf;
+  //	input >> vname >> r.m_hwf;
+  //	input >> vname >> r.m_dx_2;
+  //	input >> vname >> r.m_vf;
+  //	input >> vname >> r.m_bp0;
+  //	input >> vname >> r.m_ha0;
+  //	input >> vname >> r.m_rc0;
+  //	input >> vname >> r.m_sv0;
+  //	input >> vname >> r.m_ta0;
+  //	input >> vname >> r.m_init;
+  //	input >> vname >> r.m_bp1;
+  //	input >> vname >> r.m_et;
+  //	input >> vname >> r.m_ha1;
+  //	input >> vname >> r.m_rc1;
+  //	input >> vname >> r.m_sv1;
+  //	input >> vname >> r.m_ta1;
+  //	input >> vname >> r.m_ddt;
+  //	input >> vname >> r.m_mdt;
+  //	input >> vname >> r.m_mdt_2;
+  //	input >> vname >> r.m_pptrate;
+  //	input >> vname >> r.m_ra0;
+  //	input >> vname >> r.m_ra1;
+  //	input >> vname >> r.m_rdur;
+  //	input >> vname >> r.m_sf;
+  //	input >> vname >> r.m_hf;
+  //	input >> vname >> r.m_wsa;
+  //	input >> vname >> r.m_sem;
+  //	input >> vname >> r.m_wfilm;
+  //	input >> vname >> r.m_elapsed;
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_t[i];
+  //	}
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_s[i];
+  //	}
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_d[i];
+  //	}
+  //	input >> vname >> n;
+  //	for (i = 0; i < n; i++)
+  //	{
+  //		input >> r.m_w[i];
+  //	}
+  //	input >> vname >> r.m_updates;
+  //	input >> vname >> n;
+  //	r.m_state = n;
+  //	input >> vname >> r.m_randseed;
+  //	return(input);
+  //}
 
 DFMCalcState DeadFuelMoisture::GetState()
 {
