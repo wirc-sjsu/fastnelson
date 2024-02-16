@@ -117,3 +117,4 @@ These are the results I got for testing the code on the A100 chipset:
 ### Additional Resources:
 * [Pseudo Random Number Generation by Lightweight Threads](https://www.openacc.org/blog/pseudo-random-number-generation-lightweight-threads)
 * [3 Versatile OpenACC Interoperability Techniques](https://developer.nvidia.com/blog/3-versatile-openacc-interoperability-techniques/)
+* [OpenACC Resources](https://www.openacc.org/resources)
