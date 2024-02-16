@@ -6,7 +6,7 @@
 #include <cstdio>
 #include "deadfuelmoisture.h"
 #include "timer.h"
-#include "device_vector.h"
+//#include "vector.h"
 
 using namespace std;
 
@@ -46,7 +46,7 @@ vector<vector<double>> ReadFile(const string& filename = "data.csv")
 void NelsonModel()
 {
 	auto data = ReadFile();
-	const int T = data.size(), N = 1, M = 1; // T timesteps, NxM Grid
+	const int T = data.size(), N = 500, M = 500; // T timesteps, NxM Grid
 
 	printf("Memory Allocation Beginning...\n");
 
@@ -62,6 +62,8 @@ void NelsonModel()
 	vector<vvd> thousandHourMedians(T, vvd(N, vd(M))); // TxNxM
 
 	printf("Memory Allocation Done.\n\n");
+	
+	printf("\nRunning on %d Timesteps with a grid size of %dx%d\n", T, N, M);
 
 #pragma acc data copy(OneHourFM, TenHourFM, HundredHourFM, ThousandHourFM) copyin(data)
 	{
@@ -91,7 +93,7 @@ void NelsonModel()
 		for (int t = 0; t < T; ++t)
 		{
 			Timer timer;
-			printf("\nTimestep: %d/%d...", (t+1), T);
+			printf("\nTimestep: %d/%d...", (t + 1), T);
 
 			double year = data[t][0];
 			double month = data[t][1];
@@ -122,16 +124,7 @@ void NelsonModel()
 					thousandHourMedians[t][i][j] = ThousandHourFM[i][j].medianRadialMoisture() * 100.0;
 				}
 			}
-			// double fmc1 = OneHourFM[0][0].medianRadialMoisture() * 100;
-			// double fmc10 = TenHourFM[0][0].medianRadialMoisture() * 100;
-			// double fmc100 = HundredHourFM[0][0].medianRadialMoisture() * 100;
-			// double fmc1000 = ThousandHourFM[0][0].medianRadialMoisture() * 100;
-
 			printf("\tDone\n");
-			// printf("\t1-h FM:    Nelson = %4.4f \n", fmc1);
-			// printf("\t10-h FM:   Nelson = %4.4f Observation = %4.4f\n", fmc10, fm);
-			// printf("\t100-h FM:  Nelson = %4.4f \n", fmc100);
-			// printf("\t1000-h FM: Nelson = %4.4f \n", fmc1000);
 		}
 	}
 
@@ -150,7 +143,6 @@ void NelsonModel()
 		printf("\t1000-h FM: Nelson = %4.4f \n", fmc1000);
 		printf("\n\n");
 	}
-
 }
 
 int main()

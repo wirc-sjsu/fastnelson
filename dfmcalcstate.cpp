@@ -3,18 +3,6 @@
 
 using namespace std;
 
-DFMCalcState::~DFMCalcState()
-{
-	if (m_t)
-		delete[] m_t;
-	if (m_s)
-		delete[] m_s;
-	if (m_d)
-		delete[] m_d;
-	if (m_w)
-		delete[] m_w;
-}
-
 bool DFMCalcState::ReadState(FILE* in)
 {
 	size_t nRead = fread(&m_JDay, sizeof(m_JDay), 1, in);
@@ -77,10 +65,10 @@ bool DFMCalcState::ReadState(FILE* in)
 	if (m_nodes > 0)
 	{
 		float tVal;
-		m_t = new float[m_nodes];
-		m_s = new float[m_nodes];
-		m_d = new float[m_nodes];
-		m_w = new float[m_nodes];
+		m_t = vector<float>(m_nodes);
+		m_s = vector<float>(m_nodes);
+		m_d = vector<float>(m_nodes);
+		m_w = vector<float>(m_nodes);
 
 		for (int i = 0; i < m_nodes; i++)
 		{
@@ -205,6 +193,5 @@ bool DFMCalcState::SaveState(FILE* out)
 				return false;
 		}
 	}
-
 	return true;
 }

@@ -26,6 +26,7 @@
 
  // Standard include files
 #include <algorithm>
+#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
@@ -39,6 +40,7 @@ using std::ostringstream;
 using std::istream;
 using std::ostream;
 using std::string;
+using std::vector;
 
 // Custom include files
 #include "deadfuelmoisture.h"
@@ -94,130 +96,130 @@ DeadFuelMoisture::DeadFuelMoisture(double radius, const string& name)
 	initializeParameters(radius, name);
 }
 
-DeadFuelMoisture::~DeadFuelMoisture()
-{
-	if (m_x)
-		delete[] m_x;
-	if (m_v)
-		delete[] m_v;
-	if (m_t)
-		delete[] m_t;
-	if (m_s)
-		delete[] m_s;
-	if (m_d)
-		delete[] m_d;
-	if (m_w)
-		delete[] m_w;
-	if (m_Ttold)
-		delete[] m_Ttold;
-	if (m_Tsold)
-		delete[] m_Tsold;
-	if (m_Twold)
-		delete[] m_Twold;
-	if (m_Tv)
-		delete[] m_Tv;
-	if (m_To)
-		delete[] m_To;
-	if (m_Tg)
-		delete[] m_Tg;
-	if (temp)
-		delete[] temp;
-}
+//DeadFuelMoisture::~DeadFuelMoisture()
+//{
+//	if (m_x)
+//		delete[] m_x;
+//	if (m_v)
+//		delete[] m_v;
+//	if (m_t)
+//		delete[] m_t;
+//	if (m_s)
+//		delete[] m_s;
+//	if (m_d)
+//		delete[] m_d;
+//	if (m_w)
+//		delete[] m_w;
+//	if (m_Ttold)
+//		delete[] m_Ttold;
+//	if (m_Tsold)
+//		delete[] m_Tsold;
+//	if (m_Twold)
+//		delete[] m_Twold;
+//	if (m_Tv)
+//		delete[] m_Tv;
+//	if (m_To)
+//		delete[] m_To;
+//	if (m_Tg)
+//		delete[] m_Tg;
+//	if (temp)
+//		delete[] temp;
+//}
 
-DeadFuelMoisture::DeadFuelMoisture(const DeadFuelMoisture& r)
-{
-	// printf("DFM Copy Constructor\n");
-
-	//m_semTime   = r.m_semTime;
-	m_density = r.m_density;
-	m_dSteps = r.m_dSteps;
-	m_hc = r.m_hc;
-	m_length = r.m_length;
-	m_name = r.m_name;
-	m_nodes = r.m_nodes;
-	m_radius = r.m_radius;
-	m_rai0 = r.m_rai0;
-	m_rai1 = r.m_rai1;
-	m_stca = r.m_stca;
-	m_stcd = r.m_stcd;
-	m_mSteps = r.m_mSteps;
-	m_stv = r.m_stv;
-	m_wfilmk = r.m_wfilmk;
-	m_wmx = r.m_wmx;
-	m_allowRainfall2 = r.m_allowRainfall2;
-	m_allowRainstorm = r.m_allowRainstorm;
-	m_pertubateColumn = r.m_pertubateColumn;
-	m_rampRai0 = r.m_rampRai0;
-	m_dx = r.m_dx;
-	m_wmax = r.m_wmax;
-
-	m_x = new double[r.m_nodes];
-	m_v = new double[r.m_nodes];
-	for (int i = 0; i < r.m_nodes; ++i)
-	{
-		m_x[i] = r.m_x[i];
-		m_v[i] = r.m_v[i];
-	}
-
-	m_amlf = r.m_amlf;
-	m_capf = r.m_capf;
-	m_hwf = r.m_hwf;
-	m_dx_2 = r.m_dx_2;
-	m_vf = r.m_vf;
-	m_bp0 = r.m_bp0;
-	m_ha0 = r.m_ha0;
-	m_rc0 = r.m_rc0;
-	m_sv0 = r.m_sv0;
-	m_ta0 = r.m_ta0;
-	m_init = r.m_init;
-	m_bp1 = r.m_bp1;
-	m_et = r.m_et;
-	m_ha1 = r.m_ha1;
-	m_rc1 = r.m_rc1;
-	m_sv1 = r.m_sv1;
-	m_ta1 = r.m_ta1;
-	m_ddt = r.m_ddt;
-	m_mdt = r.m_mdt;
-	m_mdt_2 = r.m_mdt_2;
-	m_pptrate = r.m_pptrate;
-	m_ra0 = r.m_ra0;
-	m_ra1 = r.m_ra1;
-	m_rdur = r.m_rdur;
-	m_sf = r.m_sf;
-	m_hf = r.m_hf;
-	m_wsa = r.m_wsa;
-	m_sem = r.m_sem;
-	m_wfilm = r.m_wfilm;
-	m_elapsed = r.m_elapsed;
-
-	m_t = new double[r.m_nodes];
-	m_s = new double[r.m_nodes];
-	m_d = new double[r.m_nodes];
-	m_w = new double[r.m_nodes];
-	m_x = new double[r.m_nodes];
-
-	for (int i = 0; i < r.m_nodes; ++i)
-	{
-		m_t[i] = r.m_t[i];
-		m_s[i] = r.m_s[i];
-		m_d[i] = r.m_d[i];
-		m_w[i] = r.m_w[i];
-	}
-
-	m_updates = r.m_updates;
-	m_state = r.m_state;
-	m_randseed = r.m_randseed;
-
-	m_Twold = new double[r.m_nodes];
-	m_Ttold = new double[r.m_nodes];
-	m_Tsold = new double[r.m_nodes];
-	m_Tv = new double[r.m_nodes];
-	m_To = new double[r.m_nodes];
-	m_Tg = new double[r.m_nodes];
-	temp = new double[r.m_nodes];
-
-	return;
-}
+//DeadFuelMoisture::DeadFuelMoisture(const DeadFuelMoisture& r)
+//{
+//	// printf("DFM Copy Constructor\n");
+//
+//	//m_semTime   = r.m_semTime;
+//	m_density = r.m_density;
+//	m_dSteps = r.m_dSteps;
+//	m_hc = r.m_hc;
+//	m_length = r.m_length;
+//	m_name = r.m_name;
+//	m_nodes = r.m_nodes;
+//	m_radius = r.m_radius;
+//	m_rai0 = r.m_rai0;
+//	m_rai1 = r.m_rai1;
+//	m_stca = r.m_stca;
+//	m_stcd = r.m_stcd;
+//	m_mSteps = r.m_mSteps;
+//	m_stv = r.m_stv;
+//	m_wfilmk = r.m_wfilmk;
+//	m_wmx = r.m_wmx;
+//	m_allowRainfall2 = r.m_allowRainfall2;
+//	m_allowRainstorm = r.m_allowRainstorm;
+//	m_pertubateColumn = r.m_pertubateColumn;
+//	m_rampRai0 = r.m_rampRai0;
+//	m_dx = r.m_dx;
+//	m_wmax = r.m_wmax;
+//
+//	m_x = new double[r.m_nodes];
+//	m_v = new double[r.m_nodes];
+//	for (int i = 0; i < r.m_nodes; ++i)
+//	{
+//		m_x[i] = r.m_x[i];
+//		m_v[i] = r.m_v[i];
+//	}
+//
+//	m_amlf = r.m_amlf;
+//	m_capf = r.m_capf;
+//	m_hwf = r.m_hwf;
+//	m_dx_2 = r.m_dx_2;
+//	m_vf = r.m_vf;
+//	m_bp0 = r.m_bp0;
+//	m_ha0 = r.m_ha0;
+//	m_rc0 = r.m_rc0;
+//	m_sv0 = r.m_sv0;
+//	m_ta0 = r.m_ta0;
+//	m_init = r.m_init;
+//	m_bp1 = r.m_bp1;
+//	m_et = r.m_et;
+//	m_ha1 = r.m_ha1;
+//	m_rc1 = r.m_rc1;
+//	m_sv1 = r.m_sv1;
+//	m_ta1 = r.m_ta1;
+//	m_ddt = r.m_ddt;
+//	m_mdt = r.m_mdt;
+//	m_mdt_2 = r.m_mdt_2;
+//	m_pptrate = r.m_pptrate;
+//	m_ra0 = r.m_ra0;
+//	m_ra1 = r.m_ra1;
+//	m_rdur = r.m_rdur;
+//	m_sf = r.m_sf;
+//	m_hf = r.m_hf;
+//	m_wsa = r.m_wsa;
+//	m_sem = r.m_sem;
+//	m_wfilm = r.m_wfilm;
+//	m_elapsed = r.m_elapsed;
+//
+//	m_t = new double[r.m_nodes];
+//	m_s = new double[r.m_nodes];
+//	m_d = new double[r.m_nodes];
+//	m_w = new double[r.m_nodes];
+//	m_x = new double[r.m_nodes];
+//
+//	for (int i = 0; i < r.m_nodes; ++i)
+//	{
+//		m_t[i] = r.m_t[i];
+//		m_s[i] = r.m_s[i];
+//		m_d[i] = r.m_d[i];
+//		m_w[i] = r.m_w[i];
+//	}
+//
+//	m_updates = r.m_updates;
+//	m_state = r.m_state;
+//	m_randseed = r.m_randseed;
+//
+//	m_Twold = new double[r.m_nodes];
+//	m_Ttold = new double[r.m_nodes];
+//	m_Tsold = new double[r.m_nodes];
+//	m_Tv = new double[r.m_nodes];
+//	m_To = new double[r.m_nodes];
+//	m_Tg = new double[r.m_nodes];
+//	temp = new double[r.m_nodes];
+//
+//	return;
+//}
 
 //------------------------------------------------------------------------------
 /*! \brief Access to the stick's adsorption surface mass transfer rate.
@@ -702,9 +704,17 @@ void DeadFuelMoisture::initializeEnvironment(
 	m_hf = (m_hf > Hfs) ? Hfs : m_hf;		// m_hf should never be greater than 0.99 or it breaks other code calcs (i.e. diffusivity)
 	m_wfilm = 0.0;          // Water film moisture contribution (g/g)
 	m_wsa = wi + .1;      // Stick fiber saturation point (g/g)
-	std::fill(m_t, m_t + m_nodes, ti);
-	std::fill(m_w, m_w + m_nodes, wi);
-	std::fill(m_s, m_s + m_nodes, 0.0);
+
+	for (int i = 0; i < m_nodes; ++i)
+	{
+		m_t[i] = ti;
+		m_w[i] = wi;
+		m_s[i] = 0.0;
+	}
+
+	//m_t.fill(ti);
+	//m_w.fill(wi);
+	//m_s.fill(0.0);
 
 	diffusivity(m_bp0);
 	m_init = true;
@@ -860,25 +870,18 @@ void DeadFuelMoisture::initializeStick(void)
 
 	// Maximum possible stick moisture content (g/g)
 	m_wmax = (1. / m_density) - (1. / 1.53);
-	
-	m_t = new double[m_nodes];
-	m_s = new double[m_nodes];
-	m_d = new double[m_nodes];
-	m_w = new double[m_nodes];
-	m_x = new double[m_nodes];
 
-	temp = new double[m_nodes];
+
 	// Initialize ambient air temperature to 20 oC
-	std::fill(m_t, m_t + m_nodes, 20.0);
-
+	m_t = vector<double>(m_nodes, 20.0);
 	// Initialize fiber saturation point to 0 g/g
-	std::fill(m_s, m_s + m_nodes, 0.0);
-
+	m_s = vector<double>(m_nodes, 0.0);
 	// Initialize bound water diffusivity to 0 cm2/h
-	std::fill(m_d, m_d + m_nodes, 0.0);
-
+	m_d = vector<double>(m_nodes, 0.0);
 	// Initialize moisture content to half the local maximum (g/g)
-	std::fill(m_w, m_w + m_nodes, (0.5 * m_wmx));
+	m_w = vector<double>(m_nodes, (0.5 * m_wmx));
+
+	m_x = vector<double>(m_nodes);
 
 	// Derive nodal radial distances
 	for (int i = 0; i < m_nodes - 1; i++)
@@ -889,7 +892,7 @@ void DeadFuelMoisture::initializeStick(void)
 	m_x[m_nodes - 1] = 0.0;
 
 	// Derive nodal volume fractions
-	m_v = new double[m_nodes];
+	m_v = vector<double>(m_nodes);
 	double ro = m_radius;
 	double ri = ro - 0.5 * m_dx;
 	double a2 = m_radius * m_radius;
@@ -907,18 +910,13 @@ void DeadFuelMoisture::initializeStick(void)
 
 	// Added by Stuart Brittain on 1/14/2007
 	// for performance improvement in update()
-	m_Twold = new double[m_nodes];
-	m_Ttold = new double[m_nodes];
-	m_Tsold = new double[m_nodes];
-	m_Tv = new double[m_nodes];
-	m_To = new double[m_nodes];
-	m_Tg = new double[m_nodes];
-	std::fill(m_Twold, m_Twold + m_nodes, 0.0);
-	std::fill(m_Ttold, m_Ttold + m_nodes, 0.0);
-	std::fill(m_Tsold, m_Tsold + m_nodes, 0.0);
-	std::fill(m_Tv, m_Tv + m_nodes, 0.0);
-	std::fill(m_To, m_To + m_nodes, 0.0);
-	std::fill(m_Tg, m_Tg + m_nodes, 0.0);
+	m_Twold = vector<double>(m_nodes, 0.0);
+	m_Ttold = vector<double>(m_nodes, 0.0);
+	m_Tsold = vector<double>(m_nodes, 0.0);
+	m_Tv = vector<double>(m_nodes, 0.0);
+	m_To = vector<double>(m_nodes, 0.0);
+	m_Tg = vector<double>(m_nodes, 0.0);
+	m_temp = vector<double>(m_nodes);
 
 	// Initialize the environment, but set m_init to FALSE when done
 	initializeEnvironment(
@@ -1033,12 +1031,12 @@ profile (g/g).
 */
 
 // #pragma acc routine seq
-double DeadFuelMoisture::medianRadialMoisture() const
+double DeadFuelMoisture::medianRadialMoisture()
 {
 #if 1
 	for (int i = 0; i < m_nodes; ++i)
 	{
-		temp[i] = m_w[i];
+		m_temp[i] = m_w[i];
 	}
 
 	for (int i = 0; i < m_nodes - 1; i++)
@@ -1046,14 +1044,14 @@ double DeadFuelMoisture::medianRadialMoisture() const
 		int min_idx = i;
 		for (int j = i + 1; j < m_nodes; j++)
 		{
-			if (temp[j] < temp[min_idx])
+			if (m_temp[j] < m_temp[min_idx])
 				min_idx = j;
 		}
-		auto tmp = temp[i];
-		temp[i] = temp[min_idx];
-		temp[min_idx] = tmp;
+		auto tmp = m_temp[i];
+		m_temp[i] = m_temp[min_idx];
+		m_temp[min_idx] = tmp;
 	}
-	const double res = temp[m_nodes / 2];
+	const double res = m_temp[m_nodes / 2];
 	return res;
 #else
 	std::vector<double> temp(m_w, m_w + m_nodes);
@@ -2443,10 +2441,10 @@ DFMCalcState DeadFuelMoisture::GetState()
 	ret.m_rdur = m_rdur;
 	ret.m_ra1 = m_ra1;
 	ret.m_nodes = m_nodes;
-	ret.m_t = new float[m_nodes];
-	ret.m_s = new float[m_nodes];
-	ret.m_d = new float[m_nodes];
-	ret.m_w = new float[m_nodes];
+	ret.m_t = vector<float>(m_nodes);
+	ret.m_s = vector<float>(m_nodes);
+	ret.m_d = vector<float>(m_nodes);
+	ret.m_w = vector<float>(m_nodes);
 
 	for (int i = 0; i < m_nodes; i++)
 	{

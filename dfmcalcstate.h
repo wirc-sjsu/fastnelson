@@ -1,13 +1,14 @@
 #pragma once
 #include <vector>
 #include <string>
+//#include "device_std::vector.h"
 
 class DFMCalcState
 {
 public:
 	DFMCalcState() = default;
 	DFMCalcState(const DFMCalcState& rhs) = default;
-	~DFMCalcState();
+	~DFMCalcState() = default;
 
 	bool  ReadState(FILE* in);
 	bool SaveState(FILE* out);
@@ -44,9 +45,9 @@ public:
 	float m_ra1;
 
 	// Stick moisture condition variables derived in update(): need stored for diffusivity
-	short     m_nodes;    //!< Number of stick nodes in the radial direction. just for knowing how big vectors are when stored
-	float* m_t; //!< Array of nodal temperatures (oC).
-	float* m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
-	float* m_d; //!< Array of nodal bound water diffusivities (cm2/h).
-	float* m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
+	short     m_nodes;    //!< Number of stick nodes in the radial direction. just for knowing how big std::vectors are when stored
+	std::vector<float> m_t; //!< Array of nodal temperatures (oC).
+	std::vector<float> m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
+	std::vector<float> m_d; //!< Array of nodal bound water diffusivities (cm2/h).
+	std::vector<float> m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
 };
