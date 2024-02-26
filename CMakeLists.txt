@@ -9,16 +9,15 @@ project (
 set(CMAKE_BUILD_TYPE Release)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 17)
-SET(CMAKE_CXX_COMPILER /cm/shared/cos/apps/nvidia/hpc-sdk/23.11/Linux_x86_64/23.11/compilers/bin/nvc++)
 
 # Run the code on Single Core CPU
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
 
 # Run the code on Multi Core CPU
 # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=multicore -gpu=managed -Minfo=accel")
 
-# Run the code on GPU
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar=gpu -acc -gpu=managed -Minfo=accel")
+# Run the code on GPU (A100 or GH200)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -Minfo=accel")
 
 find_package(OpenACC REQUIRED)
 

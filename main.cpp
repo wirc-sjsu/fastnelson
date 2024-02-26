@@ -46,7 +46,7 @@ vector<vector<double>> ReadFile(const string& filename = "data.csv")
 void NelsonModel()
 {
 	auto data = ReadFile();
-	const int T = data.size(), N = 500, M = 500; // T timesteps, NxM Grid
+	const int T = data.size(), N = 150, M = 150; // T timesteps, NxM Grid
 
 	printf("Memory Allocation Beginning...\n");
 
