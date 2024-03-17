@@ -31,4 +31,8 @@
 *.out
 *.app
 
+# Data files might be too big
+*.nc
+*.csv
+
 /build
