@@ -10,7 +10,7 @@
 
 #include <chrono>
 #include <iostream>
-
+#include <fstream>
 // If TIMER_NO_AUTO_DISPLAY is defined then the destructor will not automatically
 //  display the time taken.
 
@@ -18,9 +18,9 @@ class Timer{
 private:
     // Starting time point
     std::chrono::time_point<std::chrono::high_resolution_clock> start;
-
+    bool outputFile;
 public:
-    Timer(): start(std::chrono::high_resolution_clock::now()){}
+    Timer(bool outputFile = false) : start(std::chrono::high_resolution_clock::now()), outputFile(outputFile) {}
 
     ~Timer(){
 #ifndef TIMER_NO_AUTO_DISPLAY
@@ -39,6 +39,13 @@ public:
 
         // Display the duration in micro and milliseconds
         std::cout << "Duration: " <<  duration << reinterpret_cast<const char*>(" us (") << durationMS << " ms)" << std::endl;
+
+        if(outputFile) {
+            std::ofstream myfile;
+            myfile.open ("statistics.txt", std::ios_base::app);
+            myfile << duration << "\n";
+            myfile.close();
+        }
         return duration;
     }
 

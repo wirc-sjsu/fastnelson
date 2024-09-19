@@ -15,7 +15,7 @@ using vDFM = vector<DeadFuelMoisture>;
 using vvDFM = vector<vDFM>;
 
 using vf = vector<float>;
-using vvf = vector<vector<float>>;
+using vvf = vector<vf>;
 using vd = vector<double>;
 using vvd = vector<vd>;
 
@@ -26,11 +26,12 @@ struct GridNelsonData
     vector<TVal> yearData, monthData, dayData, hourData, tData, rhData, srData, pptData, fmData;
 
     explicit GridNelsonData(size_t T, size_t N, size_t M) : T(T), N(N), M(M), yearData(T), monthData(T), dayData(T), hourData(T), tData(T * N * M), rhData(T * N * M), srData(T * N * M), pptData(T * N * M), fmData(T)
-    {}
+    {
+    }
 
     void moveDataToDevice()
     {
-        #pragma acc enter data copyin(this, yearData, monthData, dayData, hourData, tData, rhData, srData, pptData, fmData)
+#pragma acc enter data copyin(this, yearData, monthData, dayData, hourData, tData, rhData, srData, pptData, fmData)
     }
 };
 
@@ -145,7 +146,7 @@ GridNelsonData<double> ReadCSVFile(const string &filename = "data.csv")
     {
         stringstream ss(line);
         // cout << "Line " << t << ": " << line << "\n";
-        if(getline(ss, word, ','))
+        if (getline(ss, word, ','))
             data.yearData[t] = stod(word);
 
         if (getline(ss, word, ','))
@@ -168,10 +169,10 @@ GridNelsonData<double> ReadCSVFile(const string &filename = "data.csv")
 
         if (getline(ss, word, ','))
             data.pptData[t] = stod(word);
-        
+
         if (getline(ss, word, ','))
             data.fmData[t] = stod(word);
-        
+
         // const size_t index = t;
         // double year = data.yearData[t];
         // double month = data.monthData[t];
@@ -202,28 +203,6 @@ void NelsonModel()
 
     const size_t T = data.T, N = data.N, M = data.M; // T timesteps, NxM Grid
 
-    // // Print the data (for demonstration purposes)
-    // for (size_t t = 0; t < T; t++)
-    // {
-    //     cout << "Year(" << t << ") = " << data.yearData[t] << endl;
-    //     cout << "Month(" << t << ") = " << data.monthData[t] << endl;
-    //     cout << "Day(" << t << ") = " << data.dayData[t] << endl;
-    //     cout << "Hour(" << t << ") = " << data.hourData[t] << endl;
-    //     for (size_t j = 0; j < N; j++)
-    //     {
-    //         for (size_t i = 0; i < M; i++)
-    //         {
-    //             size_t index = t * N * M + j * M + i;
-    //             cout << "T(" << t << ", " << j << ", " << i << ") = " << data.tData[index] << endl;
-    //             cout << "RH(" << t << ", " << j << ", " << i << ") = " << data.rhData[index] << endl;
-    //             cout << "SR(" << t << ", " << j << ", " << i << ") = " << data.srData[index] << endl;
-    //             cout << "PPT(" << t << ", " << j << ", " << i << ") = " << data.pptData[index] << endl;
-    //         }
-    //     }
-    // }
-
-    // return;
-
     printf("Memory Allocation Beginning...\n");
 
     // Input Data
@@ -233,10 +212,10 @@ void NelsonModel()
     vvDFM ThousandHourFM(N, vDFM(M, {6.4, "Thousand Hour"}));
 
     // Output Data (TODO: Mention in data region? - Nsight debug)
-    vector<vvd> oneHourMedians(T, vvd(N, vd(M)));      // TxNxM
-    vector<vvd> tenHourMedians(T, vvd(N, vd(M)));      // TxNxM
-    vector<vvd> hundredHourMedians(T, vvd(N, vd(M)));  // TxNxM
-    vector<vvd> thousandHourMedians(T, vvd(N, vd(M))); // TxNxM
+    vd oneHourMedians(T * N * M);
+    vd tenHourMedians(T * N * M);
+    vd hundredHourMedians(T * N * M);
+    vd thousandHourMedians(T * N * M);
 
     printf("Memory Allocation Done.\n\n");
 
@@ -281,7 +260,7 @@ void NelsonModel()
             double month = data.monthData[t];
             double day = data.dayData[t];
             double hour = data.hourData[t];
-            
+
 #pragma acc parallel loop collapse(2)
             for (int i = 0; i < N; ++i)
             {
@@ -299,42 +278,45 @@ void NelsonModel()
                     // getchar();
 
                     OneHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    oneHourMedians[t][i][j] = OneHourFM[i][j].medianRadialMoisture() * 100.0;
+                    oneHourMedians[index] = OneHourFM[i][j].medianRadialMoisture() * 100.0;
 
                     TenHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    tenHourMedians[t][i][j] = TenHourFM[i][j].medianRadialMoisture() * 100.0;
+                    tenHourMedians[index] = TenHourFM[i][j].medianRadialMoisture() * 100.0;
 
                     HundredHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    hundredHourMedians[t][i][j] = HundredHourFM[i][j].medianRadialMoisture() * 100.0;
+                    hundredHourMedians[index] = HundredHourFM[i][j].medianRadialMoisture() * 100.0;
 
                     ThousandHourFM[i][j].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    thousandHourMedians[t][i][j] = ThousandHourFM[i][j].medianRadialMoisture() * 100.0;
+                    thousandHourMedians[index] = ThousandHourFM[i][j].medianRadialMoisture() * 100.0;
                 }
             }
             printf("\tDone\n");
         }
     }
-    
-    for (int t = 0; t < T; ++t)
-    {
-        double fmc1 = oneHourMedians[t][0][0];
-        double fmc10 = tenHourMedians[t][0][0];
-        double fmc100 = hundredHourMedians[t][0][0];
-        double fmc1000 = thousandHourMedians[t][0][0];
 
-        double fm = data.fmData[t];
+    netCDF::NcFile outputFile("output.nc", netCDF::NcFile::replace);
 
-        printf("\t1-h FM:    Nelson = %4.4f \n", fmc1);
-        printf("\t10-h FM:   Nelson = %4.4f Observation = %4.4f\n", fmc10, fm);
-        printf("\t100-h FM:  Nelson = %4.4f \n", fmc100);
-        printf("\t1000-h FM: Nelson = %4.4f \n", fmc1000);
-        printf("\n\n");
-    }
+    // Get the dimensions
+    auto timeDim = outputFile.addDim("time", T);
+    auto southNorthDim = outputFile.addDim("south_north", N);
+    auto westEastDim = outputFile.addDim("west_east", M);
+
+    auto oneHourMediansData = outputFile.addVar("oneHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto tenHourMediansData = outputFile.addVar("tenHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto hundredHourMediansData = outputFile.addVar("hundredHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto thousandHourMediansData = outputFile.addVar("thousandHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+
+    oneHourMediansData.putVar(&oneHourMedians[0]);
+    tenHourMediansData.putVar(&tenHourMedians[0]);
+    hundredHourMediansData.putVar(&hundredHourMedians[0]);
+    thousandHourMediansData.putVar(&thousandHourMedians[0]);
+
+    outputFile.close();
 }
 
 int main()
 {
-    Timer t;
+    Timer t(true);
     NelsonModel();
     return EXIT_SUCCESS;
 }
