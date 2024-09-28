@@ -1,38 +1,33 @@
-# Prerequisites
+# Ignore build and third_party directories
+build/
+third_party/
+data/
+
+# Compiled source files
+*.o
+*.so
+*.a
+*.out
+*.exe
+
+# CMake build files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Ignore logs and temporary files
+*.log
+*.tmp
+*.swp
+*.bak
 *.d
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# Ignore user-specific files
+*.user
+*.DS_Store
 
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Data files might be too big
-*.nc
-*.csv
-
-/build
+# Ignore IDE project files (for various editors/IDEs)
+.vscode/
+.idea/
+*.iml

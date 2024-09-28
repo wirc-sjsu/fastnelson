@@ -9,23 +9,23 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m'  # No Color (reset to default)
 
-echo -e "${BLUE}Loading necessary modules...${NC}"
+# Clear any existing modules (adjust based on your environment)
 module purge
-# module load cmake-3.25.1-gcc-10.2.0-sgz3pso
-module load nvhpc/24.1
 
-echo -e "${BLUE}Setting up environment variables...${NC}"
-export LIB_DIR="/home/016950414/Nelson_Libs_HPC_GH200/nvc"
-export PATH="$LIB_DIR/bin:$PATH"
-export LD_LIBRARY_PATH="$LIB_DIR/lib:$LD_LIBRARY_PATH"
+# Load required modules
+module load nvhpc/24.5
+module load cmake
 
-echo -e "${BLUE}Creating and entering the build directory...${NC}"
+cd ..
+
+# Create a build directory
 mkdir -p build
 cd build
 
-echo -e "${BLUE}Configuring the project with CMake...${NC}"
-cmake -DCMAKE_PREFIX_PATH="$LIB_DIR" ..
+# Run CMake
+cmake ..
 
+# Build the project
 echo -e "${BLUE}Building the project...${NC}"
 make
 

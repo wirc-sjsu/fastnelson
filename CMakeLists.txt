@@ -1,37 +1,46 @@
 cmake_minimum_required(VERSION 3.10)
 
-project (
+project(
     NelsonModel
     VERSION 1.0.0
     LANGUAGES CXX CUDA
 )
 
 set(CMAKE_BUILD_TYPE Release)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Run the code on Single Core CPU
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
+# Set the third_party directory
+set(THIRD_PARTY_DIR "${CMAKE_SOURCE_DIR}/third_party")
 
-# Run the code on Multi Core CPU
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=multicore -gpu=managed -Minfo=accel")
-
-# Run the code on GPU (A100 or GH200)
+# Compiler flags for GPU (A100 or GH200)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -Minfo=accel")
 
-# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -I/home/016950414/Nelson_Libs_HPC_A100/nvc/include")
-# set(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -L/home/016950414/Nelson_Libs_HPC_A100/nvc/lib -lnetcdf_c++4 -lnetcdf")
-
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -I/home/016950414/Nelson_Libs_HPC_GH200/nvc/include -I/home/016950414/Nelson_Libs_HPC_GH200/nvc/include")
-set(CMAKE_EXE_LINKER_FLAGS  "${CMAKE_EXE_LINKER_FLAGS} -L/home/016950414/Nelson_Libs_HPC_GH200/nvc/lib -lnetcdf_c++4 -lnetcdf")
-
-# Add the CPP files to the executable
-add_executable(test_nelson_model 
-                ${CMAKE_SOURCE_DIR}/src/main.cpp
-                ${CMAKE_SOURCE_DIR}/src/deadfuelmoisture.cpp
-                ${CMAKE_SOURCE_DIR}/src/dfmcalcstate.cpp)
+# Add the executable and source files
+add_executable(test_nelson_model
+    src/main.cpp
+    src/deadfuelmoisture.cpp
+    src/dfmcalcstate.cpp
+)
 
 # Include directories
 target_include_directories(test_nelson_model PRIVATE
-    ./include  # Add the local include directory
+    ${CMAKE_SOURCE_DIR}/include          # Local include directory
+    ${THIRD_PARTY_DIR}/include           # Include third_party include directory
 )
+
+# Link directories
+target_link_directories(test_nelson_model PRIVATE
+    ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
+)
+
+# Link libraries
+target_link_libraries(test_nelson_model PRIVATE
+    netcdf_c++4                          # NetCDF C++ library
+    netcdf                               # NetCDF C library
+    hdf5_hl                              # HDF5 high-level library
+    hdf5                                 # HDF5 library
+    z                                    # zlib library
+)
+
