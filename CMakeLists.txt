@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 project(
-    NelsonModel
+    NFDRS
     VERSION 1.0.0
     LANGUAGES CXX CUDA
 )
@@ -17,26 +17,29 @@ set(THIRD_PARTY_DIR "${CMAKE_SOURCE_DIR}/third_party")
 # Compiler flags for GPU (A100 or GH200)
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -Minfo=accel")
 
+//----------------------------------------------------------------------
+// DFM
+//----------------------------------------------------------------------
 # Add the executable and source files
-add_executable(test_nelson_model
-    src/main.cpp
-    src/deadfuelmoisture.cpp
-    src/dfmcalcstate.cpp
+add_executable(dfm
+    DFM/src/main.cpp
+    DFM/src/deadfuelmoisture.cpp
+    DFM/src/dfmcalcstate.cpp
 )
 
 # Include directories
-target_include_directories(test_nelson_model PRIVATE
-    ${CMAKE_SOURCE_DIR}/include          # Local include directory
+target_include_directories(dfm PRIVATE
+    ${CMAKE_SOURCE_DIR}/DFM/include      # Local include directory
     ${THIRD_PARTY_DIR}/include           # Include third_party include directory
 )
 
 # Link directories
-target_link_directories(test_nelson_model PRIVATE
+target_link_directories(dfm PRIVATE
     ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
 )
 
 # Link libraries
-target_link_libraries(test_nelson_model PRIVATE
+target_link_libraries(dfm PRIVATE
     netcdf_c++4                          # NetCDF C++ library
     netcdf                               # NetCDF C library
     hdf5_hl                              # HDF5 high-level library
@@ -44,3 +47,6 @@ target_link_libraries(test_nelson_model PRIVATE
     z                                    # zlib library
 )
 
+//----------------------------------------------------------------------
+// LFM
+//----------------------------------------------------------------------
