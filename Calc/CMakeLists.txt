@@ -1,0 +1,36 @@
+project(
+    Calc
+    VERSION 1.0.0
+    LANGUAGES CXX CUDA
+)
+
+# Add the executable and source files
+add_executable(${PROJECT_NAME}
+    src/nfdrs4.cpp
+    src/nfdrs4calcstate.cpp
+)
+
+# Include directories
+target_include_directories(${PROJECT_NAME} PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include  # Local include directory
+    ${THIRD_PARTY_DIR}/include           # Include third_party include directory
+    ${CMAKE_SOURCE_DIR}/DFM/include
+    ${CMAKE_SOURCE_DIR}/LFM/include
+    utctime
+)
+
+# Link directories
+target_link_directories(${PROJECT_NAME} PRIVATE
+    ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
+)
+
+# Link libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    netcdf_c++4                          # NetCDF C++ library
+    netcdf                               # NetCDF C library
+    hdf5_hl                              # HDF5 high-level library
+    hdf5                                 # HDF5 library
+    z                                    # zlib library
+
+    utctime                              # utctime library
+)
