@@ -4,6 +4,8 @@ project(
     LANGUAGES CXX CUDA
 )
 
+# Compiler flags for GPU (A100 or GH200)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -gpu=unified -Minfo=accel")
 
 # Add the executable and source files
 add_executable(${PROJECT_NAME}
@@ -31,4 +33,3 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     hdf5                                 # HDF5 library
     z                                    # zlib library
 )
-# use nohup to run the program in the background

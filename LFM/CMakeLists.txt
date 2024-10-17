@@ -6,21 +6,24 @@ project(
 
 # Add the executable and source files
 add_executable(${PROJECT_NAME}
-    src/main.cpp
+    src/main_gpu.cpp
     src/livefuelmoisture.cpp
     src/lfmcalcstate.cpp
 )
 
+# set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc=multicore -Minfo=accel")
+
 # Include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include  # Local include directory
+    include/                             # Local include directory
     ${THIRD_PARTY_DIR}/include           # Include third_party include directory
-    Calc
+    ${CMAKE_SOURCE_DIR}/Calc/include     # Include utctime include directory
 )
 
 # Link directories
 target_link_directories(${PROJECT_NAME} PRIVATE
     ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
+    Calc
 )
 
 # Link libraries
@@ -33,4 +36,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 
     utctime                              # utctime library
 )
-# use nohup to run the program in the background
+
+# add_library(lfm STATIC
+#     src/lfmcalcstate.cpp
+#     src/livefuelmoisture.cpp
+#     include/livefuelmoisture.h
+#     include/lfmcalcstate.h
+# )

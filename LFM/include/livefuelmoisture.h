@@ -31,79 +31,81 @@
  */
 class LiveFuelMoisture
 {
-    public:
-        LiveFuelMoisture();
+public:
+    LiveFuelMoisture();
 
-        LiveFuelMoisture(double Lat,bool IsHerb, bool IsAnnual);
-        void Initialize(double Lat,bool IsHerb, bool IsAnnual);
-        void SetLimits(double,double,double,double, double, double, double, double);
-		void Update(double TempF, double MaxTempF, double MinTempF, double RH, double minRH, int Jday, double RTPrcp, time_t thisTime);
-        void SetMAPeriod(unsigned int MAPeriod);
-        void SetLFMParameters(double MaxGSI,double GreenupThreshold,double MinLFMVal, double MaxLFMVal);
-        void GetLFMParameters(double * MaxGSI,double * GreenupThreshold ,double * MinLFMVal, double * MaxLFMVal);
-		void SetNumPrecipDays(int numDays);
-		int GetNumPrecipDays();
+    LiveFuelMoisture(double Lat, bool IsHerb, bool IsAnnual);
+    void Initialize(double Lat, bool IsHerb, bool IsAnnual);
+    void SetLimits(double, double, double, double, double, double, double, double);
+// #pragma acc routine seq
+    void Update(double TempF, double MaxTempF, double MinTempF, double RH, double minRH, int Jday, double RTPrcp, time_t thisTime);
+    void SetMAPeriod(unsigned int MAPeriod);
+    void SetLFMParameters(double MaxGSI, double GreenupThreshold, double MinLFMVal, double MaxLFMVal);
+    void GetLFMParameters(double *MaxGSI, double *GreenupThreshold, double *MinLFMVal, double *MaxLFMVal);
+    void SetNumPrecipDays(int numDays);
+    int GetNumPrecipDays();
+// #pragma acc routine seq
+    double GetMoisture(bool SnowDay = false);
+    double CalcRunningAvgGSI();
+    double CalcRunningAvgHerbFM(bool SnowDay = false);
+    void ResetHerbState();
+    double CalcRunningAvgWoodyFM(bool SnowDay = false);
+    double CalcGSI(double minRH, double maxTempF, double minTempF, double RTPrcp, double lat, int doy);
+    double CalcGSI_VPDAvg(double RH, double TempF, double maxTempF, double minTempF, double RTPrcp, double lat, int doy);
+    double GetTminInd(double Tmin);
+    double GetVPDInd(double VPD);
+    double GetDaylInd(double Dayl);
+    double GetPrcpInd(double RTPrcp);
+    double CalcDayl(double lat, int yday);
+    double CalcVPDavg(double TempDewF, double TempAvgF);
+    double CalcVPD(double RH, double TempF);
+    double CalcDPT(double tempF, double RH);
+    double CalcVP(double tempF);
 
-        double GetMoisture(bool SnowDay = false);
-        double CalcRunningAvgGSI();
-        double CalcRunningAvgHerbFM(bool SnowDay = false);
-        void ResetHerbState();
-        double CalcRunningAvgWoodyFM(bool SnowDay = false);
-        double CalcGSI(double minRH, double maxTempF, double minTempF, double RTPrcp, double lat, int doy);
-        double CalcGSI_VPDAvg(double RH, double TempF, double maxTempF, double minTempF, double RTPrcp, double lat, int doy);
-        double GetTminInd(double Tmin);
-        double GetVPDInd(double VPD);
-        double GetDaylInd(double Dayl);
-        double GetPrcpInd(double RTPrcp);
-        double CalcDayl(double lat,int yday);
-        double CalcVPDavg(double TempDewF, double TempAvgF);
-        double CalcVPD(double RH, double TempF);
-        double CalcDPT(double tempF, double RH);
-        double CalcVP(double tempF);
+    double GetMaxGSI();
+    double GetGreenupThreshold();
+    double GetMinLFMVal();
+    double GetMaxLFMVal();
 
-		double GetMaxGSI();
-		double GetGreenupThreshold();
-		double GetMinLFMVal();
-		double GetMaxLFMVal();
+    void SetUseVPDAvg(bool set);
+    bool GetUseVPDAvg();
+    bool GetIsAnnual();
+    LFMCalcState GetState();
+    bool SetState(LFMCalcState state);
 
-		void SetUseVPDAvg(bool set);
-		bool GetUseVPDAvg();
-		bool GetIsAnnual();
-		LFMCalcState GetState();
-		bool SetState(LFMCalcState state);
+    void SetUseRTPrecip(bool set);
+    bool GetUseRTPrecip();
 
-        void SetUseRTPrecip(bool set);
-        bool GetUseRTPrecip();
-    private:
-		bool m_UseVPDAvg;
-        bool m_IsHerb;
-        bool m_IsAnnual;
-        int m_LFIdaysAvg;
-        double m_Lat;
-		std::deque<double> qGSI;
-        double m_TminMin;
-        double m_TminMax;
-        double m_VPDMin;
-        double m_VPDMax;
-        double m_DaylenMin;
-        double m_DaylenMax;
-        double m_RTPrcpMin;
-        double m_RTPrcpMax;
-        bool m_useRTPrecip;
+private:
+    bool m_UseVPDAvg;
+    bool m_IsHerb;
+    bool m_IsAnnual;
+    int m_LFIdaysAvg;
+    double m_Lat;
+    std::deque<double> qGSI;
+    double m_TminMin;
+    double m_TminMax;
+    double m_VPDMin;
+    double m_VPDMax;
+    double m_DaylenMin;
+    double m_DaylenMax;
+    double m_RTPrcpMin;
+    double m_RTPrcpMax;
+    bool m_useRTPrecip;
 
-        //added for live fuel moistues
-        double m_MaxGSI;
-        double m_GreenupThreshold;
-        double m_MaxLFMVal;
-        double m_MinLFMVal;
-        double m_Slope;
-        double m_Intercept;
-        bool hasGreenedUpThisYear;
-        bool hasExceeded120ThisYear;
-        bool canIncreaseHerb;
-        double lastHerbFM;
-		int m_nDaysPrecip;
-		time_t lastUpdateTime;
+    // added for live fuel moistues
+    double m_MaxGSI;
+    double m_GreenupThreshold;
+    double m_MaxLFMVal;
+    double m_MinLFMVal;
+    double m_Slope;
+    double m_Intercept;
+    bool hasGreenedUpThisYear;
+    bool hasExceeded120ThisYear;
+    bool canIncreaseHerb;
+    double lastHerbFM;
+    int m_nDaysPrecip;
+    time_t lastUpdateTime;
 };
 
 #endif // LIVEFUELMOISTURE_H

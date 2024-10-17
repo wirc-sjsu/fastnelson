@@ -4,18 +4,17 @@ project(
     LANGUAGES CXX CUDA
 )
 
-# Add the executable and source files
-add_executable(${PROJECT_NAME}
+add_library(${PROJECT_NAME} STATIC
     src/nfdrs4.cpp
-    src/nfdrs4calcstate.cpp
+    include/nfdrs4.h
+    include/nfdrs4statesizes.h
+    # src/nfdrs4calcstate.cpp
 )
 
 # Include directories
 target_include_directories(${PROJECT_NAME} PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include  # Local include directory
     ${THIRD_PARTY_DIR}/include           # Include third_party include directory
-    ${CMAKE_SOURCE_DIR}/DFM/include
-    ${CMAKE_SOURCE_DIR}/LFM/include
     utctime
 )
 

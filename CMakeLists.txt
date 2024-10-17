@@ -15,9 +15,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(THIRD_PARTY_DIR "${CMAKE_SOURCE_DIR}/third_party")
 set(UTILS_DIR "${CMAKE_SOURCE_DIR}/utils")
 
-# Compiler flags for GPU (A100 or GH200)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -Minfo=accel")
-
 add_subdirectory(Calc)
 add_subdirectory(LFM)
 add_subdirectory(DFM)
