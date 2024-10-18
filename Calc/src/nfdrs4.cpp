@@ -772,3 +772,20 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     WDROUGHT = LDROUGHT * CTA;
     return (1);
 }
+
+double NFDRS4::GetXDaysPrecipitation(int nDays)
+{
+	double startVal = 0.0, val = 0.0;
+	if (nDays >= qPrecip.size())
+		val = std::accumulate(qPrecip.begin(), qPrecip.end(), startVal);
+	else
+	{
+		//return std::accumulate(qPrecip._Get_container()., qPrecip._Get_container().end(), startVal);
+		int startDay = qPrecip.size() - nDays;
+		for (int d = startDay; d < qPrecip.size(); d++)
+		{
+			val += qPrecip.at(d);
+		}
+	}
+	return val;
+}
