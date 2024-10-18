@@ -15,7 +15,7 @@ template <typename TVal>
 struct GridLFMData
 {
     size_t T, N, M; // T timesteps, NxM Grid
-    vector<TVal> yearData, monthData, dayData, hourData, tempData;
+    std::vector<TVal> yearData, monthData, dayData, hourData, tempData;
 
     explicit GridLFMData(size_t T, size_t N, size_t M)
         : T(T), N(N), M(M),
