@@ -114,6 +114,7 @@ private:
     int nConsectiveSnowDays;
     int m_regObsHour;
     std::unordered_map<char, CFuelModelParams> mapFuels;
+	const int nPrecipQueueDays = 90;
 };
 
 #endif
