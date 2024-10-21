@@ -442,6 +442,7 @@ public:
 	int state(void) const;
 	const char* stateName(void) const;
 	double surfaceMoisture(void) const;
+#pragma acc routine seq
 	double surfaceTemperature(void) const;
 	long   updates(void) const;
 

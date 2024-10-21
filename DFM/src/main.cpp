@@ -10,6 +10,9 @@
 
 using namespace std;
 
+constexpr const char* INPUT_FILE = "../../data/input_dfm.nc";
+constexpr const char* OUTPUT_FILE = "../../data/output_dfm.nc"; 
+
 template <typename TVal>
 struct GridDFMData
 {
@@ -31,7 +34,7 @@ struct GridDFMData
 };
 
 // Read NetCDF File
-GridDFMData<float> ReadNetCDF(const string &filename = "../../data/input_dfm.nc")
+GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
 {
     try
     {
@@ -178,7 +181,7 @@ void NelsonModel()
         }
     }
 
-    netCDF::NcFile outputFile("../../data/output_dfm.nc", netCDF::NcFile::replace);
+    netCDF::NcFile outputFile(OUTPUT_FILE, netCDF::NcFile::replace);
 
     // Get the dimensions
     auto timeDim = outputFile.addDim("time", T);
