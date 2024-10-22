@@ -24,9 +24,6 @@ struct GridLFMData
     vector<TVal> minRHData;
     vector<TVal> cummPrecipData;
     vector<TVal> prec24Data;
-    vector<TVal> gsiPrecDaysData;
-    vector<TVal> herbPrecDaysData;
-    vector<TVal> woodyPrecDaysData;
     vector<bool> snowDayData;
 
     explicit GridLFMData(size_t T, size_t N, size_t M)
@@ -38,9 +35,6 @@ struct GridLFMData
           minRHData(T * N * M),
           cummPrecipData(T * N * M),
           prec24Data(T * N * M),
-          gsiPrecDaysData(T * N * M),
-          herbPrecDaysData(T * N * M),
-          woodyPrecDaysData(T * N * M),
           snowDayData(T * N * M)
     {
     }
@@ -52,7 +46,6 @@ struct GridLFMData
                               tempData[0:T*N*M], rhData[0:T*N*M], \
                               minTempData[0:T*N*M], maxTempData[0:T*N*M], minRHData[0:T*N*M], \
                               cummPrecipData[0:T*N*M], prec24Data[0:T*N*M], \
-                              gsiPrecDaysData[0:T*N*M], herbPrecDaysData[0:T*N*M], woodyPrecDaysData[0:T*N*M], \
                               snowDayData[0:T*N*M])
     }
 };
@@ -90,9 +83,6 @@ GridLFMData<float> ReadNetCDF(const string &filename = "../../data/input_lfm.nc"
         netCDF::NcVar cummPrecipVar = ncFile.getVar("CummPrecip");
         netCDF::NcVar prec24Var = ncFile.getVar("Prec24");
         netCDF::NcVar snowDayVar = ncFile.getVar("SnowDay");
-        netCDF::NcVar gsiPrecDaysVar = ncFile.getVar("GsiPrecDays");
-        netCDF::NcVar herbPrecDaysVar = ncFile.getVar("HerbPrecDays");
-        netCDF::NcVar woodyPrecDaysVar = ncFile.getVar("WoodyPrecDays");
 
         // Read the data from the variables into the vectors
         yearVar.getVar(&data.yearData[0]);
@@ -109,9 +99,6 @@ GridLFMData<float> ReadNetCDF(const string &filename = "../../data/input_lfm.nc"
         cummPrecipVar.getVar(&data.cummPrecipData[0]);
         prec24Var.getVar(&data.prec24Data[0]);
         snowDayVar.getVar(&data.snowDayData[0]);
-        gsiPrecDaysVar.getVar(&data.gsiPrecDaysData[0]);
-        herbPrecDaysVar.getVar(&data.herbPrecDaysData[0]);
-        woodyPrecDaysVar.getVar(&data.woodyPrecDaysData[0]);
 
         // Close the NetCDF file
         ncFile.close();
@@ -132,6 +119,8 @@ void LFMModel()
     printf("\tDone\n");
 
     const size_t T = data.T, N = data.N, M = data.M; // T timesteps, NxM Grid
+    // Initialize variables
+    CummPrecip = 0.0;
 
     printf("Memory Allocation Beginning...\n");
 
@@ -189,6 +178,7 @@ void LFMModel()
             double Day = data.dayData[t];
             double Hour = data.hourData[t];
             double Julian = data.julianData[t];
+            UTCTime thisUtcTime(Year, Month, Day, Hour, 0, 0);
 
 #pragma acc parallel loop collapse(2)
             for (size_t i = 0; i < N; ++i)
@@ -203,38 +193,38 @@ void LFMModel()
                     double MinTemp = data.minTempData[index_data];
                     double MaxTemp = data.maxTempData[index_data];
                     double MinRH = data.minRHData[index_data];
-                    double CummPrecip = data.cummPrecipData[index_data];
                     double Prec24 = data.prec24Data[index_data];
                     bool SnowDay = data.snowDayData[index_data];
-                    double GsiPrecDays = data.gsiPrecDaysData[index_data];
-                    double HerbPrecDays = data.herbPrecDaysData[index_data];
-                    double WoodyPrecDays = data.woodyPrecDaysData[index_data];
 
-                    // TODO: remove this
-                    double timestamp = Year * 1e8 + Month * 1e6 + Day * 1e4 + Hour * 1e2;
+                    // Calculate precipitation
+                    qPrecip.push_back(pcp24);
+                    while (qPrecip.size() > nPrecipQueueDays)
+                        qPrecip.pop_front();
 
                     // Calculate consecutive snow days
                     if (SnowDay)
                         nConsecutiveSnowDays[index]++;
                     else
                         nConsecutiveSnowDays[index] = 0;
+                    bool isSnowDay = nConsecutiveSnowDays[index] >= 5;
 
-                    int RegObsHr = 0; // Assuming observation hour is 0
-                    if (static_cast<int>(Hour) == RegObsHr)
-                    {
-                        bool isSnowDay = nConsecutiveSnowDays[index] >= 5;
+                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM.GetNumPrecipDays()), thisUtcTime.timestamp());
+                    HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM.GetNumPrecipDays()), thisUtcTime.timestamp());
+                    WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM.GetNumPrecipDays()), thisUtcTime.timestamp());
 
-                        GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GsiPrecDays, timestamp);
-                        HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, HerbPrecDays, timestamp);
-                        WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, WoodyPrecDays, timestamp);
+                    double m_GSI = GsiFM.CalcRunningAvgGSI();
+                    double MCHERB = HerbFM[index].GetMoisture(isSnowDay);
+                    double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
 
-                        double MCHERB = HerbFM[index].GetMoisture(isSnowDay);
-                        double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
+                    // Calculate the daily KBDI that is used for the drought fuel loading
+                    KBDI = iCalcKBDI(pcp24, (int) MaxTemp, CummPrecip, YKBDI, AvgPrecip);
+                    YKBDI = KBDI;
 
-                        // Store results
-                        MCHERB_array[index_data] = MCHERB;
-                        MCWOOD_array[index_data] = MCWOOD;
-                    }
+                    // Store results
+                    MCHERB_array[index_data] = MCHERB;
+                    MCWOOD_array[index_data] = MCWOOD;
+
+                    lastDailyUpdateTime = thisUtcTime;
                 }
             }
             printf("\tDone\n");

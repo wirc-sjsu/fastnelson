@@ -78,7 +78,7 @@ void LiveFuelMoisture::Update(double TempF, double MaxTempF, double MinTempF, do
 {
 	double GSI;
 	if (!m_UseVPDAvg)
-		GSI = CalcGSI(MinRH, MaxTempF, MinTempF, RTPrcp,m_Lat, Jday);
+		GSI = CalcGSI(MinRH, MaxTempF, MinTempF, RTPrcp, m_Lat, Jday);
 	else
 		GSI = CalcGSI_VPDAvg(RH, TempF, MaxTempF, MinTempF, RTPrcp, m_Lat, Jday);
 	//cout << "iGSI: " << GSI << " " << CalcRunningAvgGSI() << " " << m_MaxGSI << " " << endl;
