@@ -13,28 +13,28 @@
 using namespace std;
 using namespace utctime;
 
+constexpr const char* INPUT_FILE = "../../data/input_lfm.nc";
+constexpr const char* OUTPUT_FILE = "../../data/output_lfm.nc"; 
+
 template <typename TVal>
 struct GridLFMData
 {
     size_t T, N, M; // T timesteps, NxM Grid
     vector<TVal> yearData, monthData, dayData, hourData;
+    vector<TVal> julianData, latData;
     vector<TVal> tempData, rhData;
-    vector<TVal> julianData;
     vector<TVal> minTempData, maxTempData;
     vector<TVal> minRHData;
-    vector<TVal> cummPrecipData;
     vector<TVal> prec24Data;
+    vector<TVal> annAvgPrecData;
     vector<bool> snowDayData;
 
     explicit GridLFMData(size_t T, size_t N, size_t M)
         : T(T), N(N), M(M),
           yearData(T), monthData(T), dayData(T), hourData(T),
-          tempData(T * N * M), rhData(T * N * M),
-          julianData(T),
-          minTempData(T * N * M), maxTempData(T * N * M),
-          minRHData(T * N * M),
-          cummPrecipData(T * N * M),
-          prec24Data(T * N * M),
+          julianData(T), latData(N * M), tempData(T * N * M), 
+          rhData(T * N * M), minTempData(T * N * M), maxTempData(T * N * M),
+          minRHData(T * N * M), prec24Data(T * N * M), annAvgPrecData(N * M), 
           snowDayData(T * N * M)
     {
     }
@@ -42,16 +42,16 @@ struct GridLFMData
     void moveDataToDevice()
     {
 #pragma acc enter data copyin(this, \
-                              yearData[0:T], monthData[0:T], dayData[0:T], hourData[0:T], julianData[0:T], \
-                              tempData[0:T*N*M], rhData[0:T*N*M], \
-                              minTempData[0:T*N*M], maxTempData[0:T*N*M], minRHData[0:T*N*M], \
-                              cummPrecipData[0:T*N*M], prec24Data[0:T*N*M], \
+                              yearData[0:T], monthData[0:T], dayData[0:T], hourData[0:T], \
+                              julianData[0:T], latData[0:N*M], tempData[0:T*N*M], \
+                              rhData[0:T*N*M], minTempData[0:T*N*M], maxTempData[0:T*N*M], \
+                              minRHData[0:T*N*M], prec24Data[0:T*N*M], annAvgPrecData[0:N*M], \
                               snowDayData[0:T*N*M])
     }
 };
 
 // Read NetCDF File
-GridLFMData<float> ReadNetCDF(const string &filename = "../../data/input_lfm.nc")
+GridLFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
 {
     try
     {
@@ -74,14 +74,15 @@ GridLFMData<float> ReadNetCDF(const string &filename = "../../data/input_lfm.nc"
         netCDF::NcVar monthVar = ncFile.getVar("Month");
         netCDF::NcVar dayVar = ncFile.getVar("Day");
         netCDF::NcVar hourVar = ncFile.getVar("Hour");
+        netCDF::NcVar julianVar = ncFile.getVar("Julian");
+        netCDF::NcVar latVar = ncFile.getVar("Latitude"); 
         netCDF::NcVar tempVar = ncFile.getVar("Temp");
         netCDF::NcVar rhVar = ncFile.getVar("RH");
-        netCDF::NcVar julianVar = ncFile.getVar("Julian");
         netCDF::NcVar minTempVar = ncFile.getVar("MinTemp");
         netCDF::NcVar maxTempVar = ncFile.getVar("MaxTemp");
         netCDF::NcVar minRHVar = ncFile.getVar("MinRH");
-        netCDF::NcVar cummPrecipVar = ncFile.getVar("CummPrecip");
         netCDF::NcVar prec24Var = ncFile.getVar("Prec24");
+        netCDF::NcVar annAvgPrecVar = ncFile.getVar("AnnAvgPrec");
         netCDF::NcVar snowDayVar = ncFile.getVar("SnowDay");
 
         // Read the data from the variables into the vectors
@@ -90,13 +91,13 @@ GridLFMData<float> ReadNetCDF(const string &filename = "../../data/input_lfm.nc"
         dayVar.getVar(&data.dayData[0]);
         hourVar.getVar(&data.hourData[0]);
         julianVar.getVar(&data.julianData[0]);
-
+        latVar.getVar(&data.latData[0]);
         tempVar.getVar(&data.tempData[0]);
         rhVar.getVar(&data.rhData[0]);
         minTempVar.getVar(&data.minTempData[0]);
         maxTempVar.getVar(&data.maxTempData[0]);
         minRHVar.getVar(&data.minRHData[0]);
-        cummPrecipVar.getVar(&data.cummPrecipData[0]);
+        annAvgPrecVar.getVar(&data.annAvgPrecData[0]);
         prec24Var.getVar(&data.prec24Data[0]);
         snowDayVar.getVar(&data.snowDayData[0]);
 
@@ -153,18 +154,15 @@ void LFMModel()
             {
                 size_t index = i * M + j;
 
-                double Lat = 39.5; // Assuming a constant latitude
+                double Lat = data.latData[index];
                 GsiFM[index].Initialize(Lat, true, false);
                 HerbFM[index].Initialize(Lat, true, false);
                 WoodyFM[index].Initialize(Lat, false, false);
 
                 // Set LFM parameters
-                GsiFM[index].SetLFMParameters(GsiFM[index].GetMaxGSI(), GsiFM[index].GetGreenupThreshold(),
-                                              GsiFM[index].GetMinLFMVal(), GsiFM[index].GetMaxLFMVal());
-                HerbFM[index].SetLFMParameters(HerbFM[index].GetMaxGSI(), HerbFM[index].GetGreenupThreshold(),
-                                               HerbFM[index].GetMinLFMVal(), HerbFM[index].GetMaxLFMVal());
-                WoodyFM[index].SetLFMParameters(WoodyFM[index].GetMaxGSI(), WoodyFM[index].GetGreenupThreshold(),
-                                                WoodyFM[index].GetMinLFMVal(), WoodyFM[index].GetMaxLFMVal());
+                GsiFM[index].SetLFMParameters(1.0, 0.5, 0.0, 150.0);
+                HerbFM[index].SetLFMParameters(1.0, 0.5, 30.0, 250.0);
+                WoodyFM[index].SetLFMParameters(1.0, 0.5, 50.0, 200.0);
             }
         }
 
@@ -232,7 +230,7 @@ void LFMModel()
     }
 
     // Write output data to NetCDF file
-    netCDF::NcFile outputFile("../../data/output_lfm.nc", netCDF::NcFile::replace);
+    netCDF::NcFile outputFile(OUTPUT_FILE, netCDF::NcFile::replace);
 
     // Define dimensions
     auto timeDim = outputFile.addDim("time", T);
