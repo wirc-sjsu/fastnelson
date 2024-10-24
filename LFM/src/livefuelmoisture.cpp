@@ -38,21 +38,8 @@ void LiveFuelMoisture::Initialize(double Lat,bool IsHerb, bool IsAnnual = false)
     m_IsHerb = IsHerb;
     m_IsAnnual = IsAnnual;
 
-    /*if(m_IsHerb)
-    {
-        SetLFMParameters(1.0,0.5,30,250);
-    }
-    else
-    {
-       SetLFMParameters(1.0,0.5,60,200);
-    }*/
-	//if (iGSI.size() > 0)
-	//	iGSI.clear();
 	while (qGSI.size() > 0)
 		qGSI.pop_front();
-
-	//while (qPrecip.size() > 0)
-	//	qPrecip.pop();
 }
 
 
@@ -78,7 +65,7 @@ void LiveFuelMoisture::Update(double TempF, double MaxTempF, double MinTempF, do
 {
 	double GSI;
 	if (!m_UseVPDAvg)
-		GSI = CalcGSI(MinRH, MaxTempF, MinTempF, RTPrcp,m_Lat, Jday);
+		GSI = CalcGSI(MinRH, MaxTempF, MinTempF, RTPrcp, m_Lat, Jday);
 	else
 		GSI = CalcGSI_VPDAvg(RH, TempF, MaxTempF, MinTempF, RTPrcp, m_Lat, Jday);
 	//cout << "iGSI: " << GSI << " " << CalcRunningAvgGSI() << " " << m_MaxGSI << " " << endl;
