@@ -33,3 +33,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 
     utctime                              # utctime library
 )
+
+# ----------------------
+# Add the executable for the Calc project
+add_executable(${PROJECT_NAME}_exe 
+    src/main.cpp
+)
+
+# Link the executable with the Calc library
+target_link_libraries(${PROJECT_NAME}_exe PRIVATE ${PROJECT_NAME})
+
+# Optionally, set the output name of the executable
+set_target_properties(${PROJECT_NAME}_exe PROPERTIES OUTPUT_NAME "Calc")
