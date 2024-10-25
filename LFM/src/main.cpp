@@ -81,7 +81,7 @@ GridLFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         netCDF::NcVar minTempVar = ncFile.getVar("MinTemp");
         netCDF::NcVar maxTempVar = ncFile.getVar("MaxTemp");
         netCDF::NcVar minRHVar = ncFile.getVar("MinRH");
-        netCDF::NcVar prec24Var = ncFile.getVar("Prec24");
+        netCDF::NcVar prec24Var = ncFile.getVar("PPT24");
         netCDF::NcVar annAvgPrecVar = ncFile.getVar("AnnAvgPrec");
         netCDF::NcVar snowDayVar = ncFile.getVar("SnowDay");
 

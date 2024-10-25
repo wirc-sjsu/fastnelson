@@ -53,7 +53,7 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         netCDF::NcVar monthVar = ncFile.getVar("Month");
         netCDF::NcVar dayVar = ncFile.getVar("Day");
         netCDF::NcVar hourVar = ncFile.getVar("Hour");
-        netCDF::NcVar tVar = ncFile.getVar("T");
+        netCDF::NcVar tVar = ncFile.getVar("Temp");
         netCDF::NcVar rhVar = ncFile.getVar("RH");
         netCDF::NcVar srVar = ncFile.getVar("SR");
         netCDF::NcVar pptVar = ncFile.getVar("PPT");
@@ -188,11 +188,11 @@ void NelsonModel()
     auto southNorthDim = outputFile.addDim("south_north", N);
     auto westEastDim = outputFile.addDim("west_east", M);
 
-    auto oneHourMediansData = outputFile.addVar("oneHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto fuelTemperaturesData = outputFile.addVar("fuelTemperatures", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto tenHourMediansData = outputFile.addVar("tenHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto hundredHourMediansData = outputFile.addVar("hundredHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto thousandHourMediansData = outputFile.addVar("thousandHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto oneHourMediansData = outputFile.addVar("MC1", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto fuelTemperaturesData = outputFile.addVar("FuelTemp", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto tenHourMediansData = outputFile.addVar("MC10", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto hundredHourMediansData = outputFile.addVar("MC100", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto thousandHourMediansData = outputFile.addVar("MC1000", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
 
     oneHourMediansData.putVar(&oneHourMedians[0]);
     fuelTemperaturesData.putVar(&fuelTemperatures[0]);
