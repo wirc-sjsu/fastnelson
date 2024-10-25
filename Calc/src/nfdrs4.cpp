@@ -1,13 +1,5 @@
 #include "nfdrs4.h"
 
-#include <cmath>
-#include <algorithm>
-#include <map>
-#include <fstream>
-#include <sstream>
-#include <unordered_map>
-#include <string>
-
 #define degreesToRadians(angleDegrees) ((angleDegrees) * 3.14159 / 180.0)
 
 #pragma region CFuelModelParams

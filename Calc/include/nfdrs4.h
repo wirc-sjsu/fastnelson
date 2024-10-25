@@ -1,8 +1,15 @@
 #ifndef _NFDRS4_H
 #define _NFDRS4_H
 
-#include <string>
+#include <cmath>
+#include <algorithm>
+#include <map>
+#include <fstream>
+#include <sstream>
 #include <unordered_map>
+#include <string>
+#include <numeric>
+#include <deque>
 
 class CFuelModelParams
 {
@@ -114,6 +121,7 @@ private:
     int nConsectiveSnowDays;
     int m_regObsHour;
     std::unordered_map<char, CFuelModelParams> mapFuels;
+    std::deque<double> qPrecip;
 	const int nPrecipQueueDays = 90;
 };
 
