@@ -106,10 +106,10 @@ private:
     double lastHerbFM;
     int m_nDaysPrecip;
     time_t lastUpdateTime;
-
-    // for precipitation
-    std::deque<double> qPrecip;
-    const int nPrecipQueueDays = 90;
 };
+
+// for precipitation
+std::deque<double> qPrecip;
+const int nPrecipQueueDays = 90;
 
 #endif // LIVEFUELMOISTURE_H

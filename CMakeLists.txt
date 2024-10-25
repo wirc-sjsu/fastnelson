@@ -16,6 +16,6 @@ set(THIRD_PARTY_DIR "${CMAKE_SOURCE_DIR}/third_party")
 set(UTILS_DIR "${CMAKE_SOURCE_DIR}/utils")
 
 add_subdirectory(Calc)
-# add_subdirectory(LFM)
+add_subdirectory(LFM)
 add_subdirectory(DFM)
 add_subdirectory(utils)

@@ -194,7 +194,7 @@ void LFMModel()
                     bool SnowDay = data.snowDayData[index_data];
 
                     // Calculate precipitation
-                    qPrecip.push_back(pcp24);
+                    qPrecip.push_back(Prec24);
                     while (qPrecip.size() > nPrecipQueueDays)
                         qPrecip.pop_front();
 
@@ -205,11 +205,11 @@ void LFMModel()
                         nConsecutiveSnowDays[index] = 0;
                     bool isSnowDay = nConsecutiveSnowDays[index] >= 5;
 
-                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM.GetNumPrecipDays()), thisUtcTime.timestamp());
-                    HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM.GetNumPrecipDays()), thisUtcTime.timestamp());
-                    WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM.GetNumPrecipDays()), thisUtcTime.timestamp());
+                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
+                    HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
+                    WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
 
-                    double MCGSI = GsiFM.CalcRunningAvgGSI();
+                    double MCGSI = GsiFM[index].CalcRunningAvgGSI();
                     double MCHERB = HerbFM[index].GetMoisture(isSnowDay);
                     double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
 
@@ -217,8 +217,6 @@ void LFMModel()
                     MCGSI_array[index_data] = MCGSI;
                     MCHERB_array[index_data] = MCHERB;
                     MCWOOD_array[index_data] = MCWOOD;
-
-                    lastDailyUpdateTime = thisUtcTime;
                 }
             }
             printf("\tDone\n");
