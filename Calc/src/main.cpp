@@ -207,7 +207,7 @@ int main()
         }
     }
 
-    // Optionally, write outputs to a NetCDF file or process further
+    // Write outputs to a NetCDF file or process further
 
     return EXIT_SUCCESS;
 }
