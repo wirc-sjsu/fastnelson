@@ -6,7 +6,7 @@ project(
 
 # Add the executable and source files
 add_executable(${PROJECT_NAME}
-    src/main_gpu.cpp
+    src/main.cpp
     src/livefuelmoisture.cpp
     src/lfmcalcstate.cpp
 )
@@ -23,7 +23,7 @@ target_include_directories(${PROJECT_NAME} PUBLIC
 # Link directories
 target_link_directories(${PROJECT_NAME} PRIVATE
     ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
-    Calc
+    ${CMAKE_SOURCE_DIR}/build/Calc
 )
 
 # Link libraries
@@ -33,8 +33,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     hdf5_hl                              # HDF5 high-level library
     hdf5                                 # HDF5 library
     z                                    # zlib library
-
     utctime                              # utctime library
+    Calc
 )
 
 # add_library(lfm STATIC

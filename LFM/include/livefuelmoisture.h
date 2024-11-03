@@ -108,4 +108,8 @@ private:
     time_t lastUpdateTime;
 };
 
+// for precipitation
+std::deque<double> qPrecip;
+const int nPrecipQueueDays = 90;
+
 #endif // LIVEFUELMOISTURE_H

@@ -81,7 +81,7 @@ GridLFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         netCDF::NcVar minTempVar = ncFile.getVar("MinTemp");
         netCDF::NcVar maxTempVar = ncFile.getVar("MaxTemp");
         netCDF::NcVar minRHVar = ncFile.getVar("MinRH");
-        netCDF::NcVar prec24Var = ncFile.getVar("Prec24");
+        netCDF::NcVar prec24Var = ncFile.getVar("PPT24");
         netCDF::NcVar annAvgPrecVar = ncFile.getVar("AnnAvgPrec");
         netCDF::NcVar snowDayVar = ncFile.getVar("SnowDay");
 
@@ -121,7 +121,8 @@ void LFMModel()
 
     const size_t T = data.T, N = data.N, M = data.M; // T timesteps, NxM Grid
     // Initialize variables
-    CummPrecip = 0.0;
+    vector<int> CummPrecip(N * M, 0);
+    vector<int> nConsecutiveSnowDays(N * M, 0);
 
     printf("Memory Allocation Beginning...\n");
 
@@ -131,11 +132,9 @@ void LFMModel()
     vector<LiveFuelMoisture> WoodyFM(N * M);
 
     // Output Data
+    vector<double> MCGSI_array(T * N * M);
     vector<double> MCHERB_array(T * N * M);
     vector<double> MCWOOD_array(T * N * M);
-
-    // Initialize nConsecutiveSnowDays
-    vector<int> nConsecutiveSnowDays(N * M, 0);
 
     printf("\tDone\n");
 
@@ -195,7 +194,7 @@ void LFMModel()
                     bool SnowDay = data.snowDayData[index_data];
 
                     // Calculate precipitation
-                    qPrecip.push_back(pcp24);
+                    qPrecip.push_back(Prec24);
                     while (qPrecip.size() > nPrecipQueueDays)
                         qPrecip.pop_front();
 
@@ -206,23 +205,18 @@ void LFMModel()
                         nConsecutiveSnowDays[index] = 0;
                     bool isSnowDay = nConsecutiveSnowDays[index] >= 5;
 
-                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM.GetNumPrecipDays()), thisUtcTime.timestamp());
-                    HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM.GetNumPrecipDays()), thisUtcTime.timestamp());
-                    WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM.GetNumPrecipDays()), thisUtcTime.timestamp());
+                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
+                    HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
+                    WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
 
-                    double m_GSI = GsiFM.CalcRunningAvgGSI();
+                    double MCGSI = GsiFM[index].CalcRunningAvgGSI();
                     double MCHERB = HerbFM[index].GetMoisture(isSnowDay);
                     double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
 
-                    // Calculate the daily KBDI that is used for the drought fuel loading
-                    KBDI = iCalcKBDI(pcp24, (int) MaxTemp, CummPrecip, YKBDI, AvgPrecip);
-                    YKBDI = KBDI;
-
                     // Store results
+                    MCGSI_array[index_data] = MCGSI;
                     MCHERB_array[index_data] = MCHERB;
                     MCWOOD_array[index_data] = MCWOOD;
-
-                    lastDailyUpdateTime = thisUtcTime;
                 }
             }
             printf("\tDone\n");
@@ -238,10 +232,12 @@ void LFMModel()
     auto westEastDim = outputFile.addDim("west_east", M);
 
     // Define variables
+    auto MCGSIVar = outputFile.addVar("MCGSI", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
     auto MCHERBVar = outputFile.addVar("MCHERB", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
     auto MCWOODVar = outputFile.addVar("MCWOOD", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
 
     // Write data to variables
+    MCGSIVar.putVar(&MCGSI_array[0]);
     MCHERBVar.putVar(&MCHERB_array[0]);
     MCWOODVar.putVar(&MCWOOD_array[0]);
 

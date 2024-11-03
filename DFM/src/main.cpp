@@ -53,7 +53,7 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         netCDF::NcVar monthVar = ncFile.getVar("Month");
         netCDF::NcVar dayVar = ncFile.getVar("Day");
         netCDF::NcVar hourVar = ncFile.getVar("Hour");
-        netCDF::NcVar tVar = ncFile.getVar("T");
+        netCDF::NcVar tVar = ncFile.getVar("Temp");
         netCDF::NcVar rhVar = ncFile.getVar("RH");
         netCDF::NcVar srVar = ncFile.getVar("SR");
         netCDF::NcVar pptVar = ncFile.getVar("PPT");
@@ -94,7 +94,7 @@ void NelsonModel()
     vector<DeadFuelMoisture> OneHourFM(N * M, {0.2, "One Hour"});
     vector<DeadFuelMoisture> TenHourFM(N * M, {0.64, "Ten Hour"});
     vector<DeadFuelMoisture> HundredHourFM(N * M, {2.0, "Hundred Hour"});
-    vector<DeadFuelMoisture> ThousandHourFM(N * M, {6.4, "Thousand Hour"});
+    vector<DeadFuelMoisture> ThousandHourFM(N * M, {3.81, "Thousand Hour"});
 
     // Output Data
     vector<double> oneHourMedians(T * N * M);
@@ -129,12 +129,10 @@ void NelsonModel()
                 HundredHourFM[index].setMaximumLocalMoisture(0.35);
                 ThousandHourFM[index].setMaximumLocalMoisture(0.35);
 
-                const size_t fmDataSize = data.fmData.size();
-                const auto fm = fmDataSize ? data.fmData[0] : 0;
-                OneHourFM[index].setMoisture(fm / 100.);
-                TenHourFM[index].setMoisture(fm / 100.);
-                HundredHourFM[index].setMoisture(fm / 100.);
-                ThousandHourFM[index].setMoisture(fm / 100.);
+                OneHourFM[index].setMoisture(0.2);
+                TenHourFM[index].setMoisture(0.2);
+                HundredHourFM[index].setMoisture(0.2);
+                ThousandHourFM[index].setMoisture(0.2);
             }
         }
 
@@ -159,12 +157,10 @@ void NelsonModel()
                     double rh = data.rhData[index_data];
                     double sr = data.srData[index_data];
                     double ppt = data.pptData[index_data];
-                    double fm = data.fmData.size() ? data.fmData[t] : 0;
                     double bpr = 0.02179999999;
 
                     OneHourFM[index_fm].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
                     oneHourMedians[index_data] = OneHourFM[index_fm].medianRadialMoisture() * 100.0;
-                    // TODO: Fuel Moisture
                     fuelTemperatures[index_data] = OneHourFM[index_fm].surfaceTemperature();
 
                     TenHourFM[index_fm].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
@@ -188,11 +184,11 @@ void NelsonModel()
     auto southNorthDim = outputFile.addDim("south_north", N);
     auto westEastDim = outputFile.addDim("west_east", M);
 
-    auto oneHourMediansData = outputFile.addVar("oneHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto fuelTemperaturesData = outputFile.addVar("fuelTemperatures", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto tenHourMediansData = outputFile.addVar("tenHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto hundredHourMediansData = outputFile.addVar("hundredHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
-    auto thousandHourMediansData = outputFile.addVar("thousandHourMedians", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto oneHourMediansData = outputFile.addVar("MC1", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto fuelTemperaturesData = outputFile.addVar("FuelTemp", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto tenHourMediansData = outputFile.addVar("MC10", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto hundredHourMediansData = outputFile.addVar("MC100", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto thousandHourMediansData = outputFile.addVar("MC1000", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
 
     oneHourMediansData.putVar(&oneHourMedians[0]);
     fuelTemperaturesData.putVar(&fuelTemperatures[0]);
