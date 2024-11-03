@@ -356,6 +356,18 @@ bool NFDRS4::iSetFuelModel(char cFM)
     return false;
 }
 
+int NFDRS4::iSetFuelMoistures (double fMC1, double fMC10,double fMC100, double fMC1000, double fMCWood, double fMCHerb, double fuelTempC)
+{
+   MC1 = fMC1;
+   MC10 = fMC10;
+   MC100 = fMC100;
+   MC1000 = fMC1000;
+   MCWOOD = fMCWood;
+   MCHERB = fMCHerb;
+   FuelTemperature = fuelTempC;
+   return EXIT_SUCCESS;
+}
+
 double NFDRS4::Cure(double fGSI, double fGreenupThreshold, double fGSIMax)
 {
     double GSI = fGSI;
