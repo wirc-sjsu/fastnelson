@@ -88,11 +88,11 @@ public:
     int iSetFuelMoistures (double fMC1, double fMC10,double fMC100, double fMC1000, double fMCWood, double fMCHerb, double fuelTempC);
     bool iSetFuelModel(char cFM);
     int iCalcKBDI(double fPrecipAmt, int iMaxTemp, double fCummPrecip, int iYKBDI, double fAvgPrecip);
-    int iCalcIndexes (int iWS, int iSlopeCls,double* fSC,double* fERC, double* fBI, double* fIC, double fGSI = -999,double fKBDI = -999);
+    int iCalcIndexes (int iWS, int iSlopeCls,double* fSC,double* fERC, double* fBI, double* fIC,double fGSI = -999,double fKBDI = -999);
     double Cure(double fGSI = -999, double fGreenupThreshold = 0.5, double fGSIMax = 1.0);
     void loadFromCSV(const std::string &filename);
     double GetXDaysPrecipitation(int nDays);
-
+    
 private:
     void CreateFuelModels();
 
