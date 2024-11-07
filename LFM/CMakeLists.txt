@@ -17,7 +17,7 @@ add_executable(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PUBLIC
     include/                             # Local include directory
     ${THIRD_PARTY_DIR}/include           # Include third_party include directory
-    ${CMAKE_SOURCE_DIR}/Calc/include     # Include Calc include directory
+    ${CMAKE_SOURCE_DIR}/Calc/include     # Include nfdrs4 from Calc
 )
 
 # Link directories
