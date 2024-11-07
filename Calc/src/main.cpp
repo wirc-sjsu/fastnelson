@@ -307,9 +307,9 @@ int main()
 
                 if (Hour == m_regObsHour)
                 {
-                    nfdrs[index].YKBDI = nfdrs[index].iCalcKBDI(PrecipAmt, MaxTemp, nfdrs[index].CummPrecip, nfdrs[index].YKBDI, AnnAvgPrec);
+                    nfdrs[index].iCalcKBDI(PrecipAmt, MaxTemp, nfdrs[index].GetCummPrecip(), nfdrs[index].GetYKBDI(), AnnAvgPrec);
                 }
-                KBDI[index] = nfdrs[index].YKBDI;
+                KBDI[index] = nfdrs[index].GetYKBDI();
                 nfdrs[index].iSetFuelMoistures(MC1, MC10, MC100, MC1000, MCWOOD, MCHERB, FuelTemperature);
 	            nfdrs[index].iCalcIndexes((int)WS, SlopeClass, &fSC[index], &fERC[index], &fBI[index], &fIC[index]);   
             }

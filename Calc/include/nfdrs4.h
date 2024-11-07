@@ -92,7 +92,9 @@ public:
     double Cure(double fGSI = -999, double fGreenupThreshold = 0.5, double fGSIMax = 1.0);
     void loadFromCSV(const std::string &filename);
     double GetXDaysPrecipitation(int nDays);
-    
+    int GetYKBDI() const;
+    double GetCummPrecip() const;
+
 private:
     void CreateFuelModels();
 

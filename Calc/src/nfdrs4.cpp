@@ -259,6 +259,14 @@ void NFDRS4::CreateFuelModels()
     // Add other fuel models to mapFuels
 }
 
+int NFDRS4::GetYKBDI() const {
+    return this->YKBDI;
+}
+
+double NFDRS4::GetCummPrecip() const {
+    return this->CummPrecip;
+}
+
 void NFDRS4::loadFromCSV(const std::string &filename)
 {
     std::ifstream file(filename);
@@ -423,7 +431,7 @@ int NFDRS4::iCalcKBDI(double fPrecipAmt, int iMaxTemp, double fCummPrecip, int i
         idq = static_cast<int>((800.0 - xkbdi) * (0.9679 * exp(0.0486 * xtemp) - 8.299) * 0.001 / (1.0 + 10.88 * exp(-0.04409 * fAvgPrecip)) + 0.5);
         KBDI += idq;
     }
-    return KBDI;
+    return this->YKBDI = KBDI;
 }
 
 int NFDRS4::iCalcIndexes (int iWS, int iSlopeCls,double* fSC,double* fERC, double* fBI, double *fIC, double fGSI, double fKBDI)
