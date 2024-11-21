@@ -17,13 +17,13 @@ add_executable(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PUBLIC
     include/                             # Local include directory
     ${THIRD_PARTY_DIR}/include           # Include third_party include directory
-    ${CMAKE_SOURCE_DIR}/Calc/include     # Include utctime include directory
+    ${CMAKE_SOURCE_DIR}/Calc/include     # Include nfdrs4 from Calc
 )
 
 # Link directories
 target_link_directories(${PROJECT_NAME} PRIVATE
     ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
-    ${CMAKE_SOURCE_DIR}/build/Calc
+    Calc
 )
 
 # Link libraries

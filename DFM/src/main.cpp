@@ -73,7 +73,7 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
 
         return data;
     }
-    catch (netCDF::exceptions::NcHdfErr &e)
+    catch (netCDF::exceptions::NcException &e)
     {
         cerr << "NetCDF Error: " << e.what() << endl;
         exit(EXIT_FAILURE);

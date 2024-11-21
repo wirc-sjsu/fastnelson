@@ -14,7 +14,7 @@ NC='\033[0m' # No Color
 module purge
 
 # Load required modules
-module load nvhpc/24.5
+module load nvhpc/24.7
 module load cmake
 
 # Set installation prefix to "third_party" folder in the parent directory

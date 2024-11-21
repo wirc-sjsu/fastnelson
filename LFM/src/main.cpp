@@ -131,7 +131,7 @@ void LFMModel()
     vector<LiveFuelMoisture> WoodyFM(N * M);
 
     // Output Data
-    vector<double> MCGSI_array(T * N * M);
+    vector<double> GSI_array(T * N * M);
     vector<double> MCHERB_array(T * N * M);
     vector<double> MCWOOD_array(T * N * M);
 
@@ -211,7 +211,7 @@ void LFMModel()
                     double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
 
                     // Store results
-                    MCGSI_array[index_data] = MCGSI;
+                    GSI_array[index_data] = GSI;
                     MCHERB_array[index_data] = MCHERB;
                     MCWOOD_array[index_data] = MCWOOD;
                 }
@@ -229,12 +229,12 @@ void LFMModel()
     auto westEastDim = outputFile.addDim("west_east", M);
 
     // Define variables
-    auto MCGSIVar = outputFile.addVar("MCGSI", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
+    auto GSIVar = outputFile.addVar("GSI", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
     auto MCHERBVar = outputFile.addVar("MCHERB", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
     auto MCWOODVar = outputFile.addVar("MCWOOD", netCDF::ncDouble, {timeDim, southNorthDim, westEastDim});
 
     // Write data to variables
-    MCGSIVar.putVar(&MCGSI_array[0]);
+    GSIVar.putVar(&GSI_array[0]);
     MCHERBVar.putVar(&MCHERB_array[0]);
     MCWOODVar.putVar(&MCWOOD_array[0]);
 

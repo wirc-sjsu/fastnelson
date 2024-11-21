@@ -225,6 +225,10 @@ NFDRS4::NFDRS4()
     CreateFuelModels();
 }
 
+NFDRS4::~NFDRS4()
+{
+}
+
 void NFDRS4::CreateFuelModels()
 {
     CFuelModelParams fmV;
@@ -253,6 +257,14 @@ void NFDRS4::CreateFuelModels()
 
     mapFuels.emplace(fmV.getFuelModel(), fmV);
     // Add other fuel models to mapFuels
+}
+
+int NFDRS4::GetYKBDI() const {
+    return this->YKBDI;
+}
+
+double NFDRS4::GetCummPrecip() const {
+    return this->CummPrecip;
 }
 
 void NFDRS4::loadFromCSV(const std::string &filename)
@@ -356,6 +368,18 @@ bool NFDRS4::iSetFuelModel(char cFM)
     return false;
 }
 
+int NFDRS4::iSetFuelMoistures (double fMC1, double fMC10,double fMC100, double fMC1000, double fMCWood, double fMCHerb, double fuelTempC)
+{
+   MC1 = fMC1;
+   MC10 = fMC10;
+   MC100 = fMC100;
+   MC1000 = fMC1000;
+   MCWOOD = fMCWood;
+   MCHERB = fMCHerb;
+   FuelTemperature = fuelTempC;
+   return EXIT_SUCCESS;
+}
+
 double NFDRS4::Cure(double fGSI, double fGreenupThreshold, double fGSIMax)
 {
     double GSI = fGSI;
@@ -407,18 +431,19 @@ int NFDRS4::iCalcKBDI(double fPrecipAmt, int iMaxTemp, double fCummPrecip, int i
         idq = static_cast<int>((800.0 - xkbdi) * (0.9679 * exp(0.0486 * xtemp) - 8.299) * 0.001 / (1.0 + 10.88 * exp(-0.04409 * fAvgPrecip)) + 0.5);
         KBDI += idq;
     }
-    return KBDI;
+    return this->YKBDI = KBDI;
 }
 
-int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, double *fBI, double *fIC, double fGreenupThreshold, double fGSIMax, double fGSI, double fKBDI)
+int NFDRS4::iCalcIndexes (int iWS, int iSlopeCls,double* fSC,double* fERC, double* fBI, double *fIC, double fGSI, double fKBDI)
 {
+
     double STD = .0555, STL = .0555;
     double RHOD = 32, RHOL = 32;
     double ETASD = 0.4173969, ETASL = 0.4173969;
     double WTOTD, WTOTL, W1N, W10N, W100N, WHERBN, WWOODN, WTOTLN;
     double RHOBED, RHOBAR, BETBAR;
     double HN1, HN10, HN100, HNHERB, HNWOOD, WRAT, MCLFE, MXL;
-    double SA1, SA10, SA100, SAWOOD, SAHERB, SADEAD, SALIVE;
+    double SA1, SA10, SA100,  SAWOOD, SAHERB, SADEAD, SALIVE;
     double F1, F10, F100, FHERB, FWOOD, FDEAD, FLIVE, WDEADN, WLIVEN;
     double SGBRD, SGBRL, SGBRT, BETOP, GMAMX, AD, GMAOP, ZETA;
     double DEDRT, LIVRT, ETAMD, ETAML, B, C, E, UFACT;
@@ -434,7 +459,7 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     int itempWoody = 0;
 
     if ((iSlopeCls < 1) || (iWS < 0) || (iSlopeCls > 5) || (DEPTH <= 0))
-        return (0);
+        return(0);
 
     /* Reset */
     W1 = L1 * CTA;
@@ -445,24 +470,22 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     WHERB = LHERB * CTA;
     WWOOD = LWOOD * CTA;
     WDROUGHT = LDROUGHT * CTA;
-    // cout << W1 << " " << W10 << " " << W100 << " " << W1000 << " " << WHERB << " " << WWOOD << endl;
     fDEPTH = DEPTH;
 
     double tmpKBDI = KBDI;
-    if (fKBDI >= 0 && fKBDI <= 800)
+    if(fKBDI >= 0 && fKBDI <= 800)
     {
         tmpKBDI = fKBDI;
     }
 
-    if (tmpKBDI > KBDIThreshold)
+	if (tmpKBDI > KBDIThreshold )
     {
 
         WTOTD = W1 + W10 + W100;
         WTOTL = WHERB + WWOOD;
         WTOT = WTOTD + WTOTL;
         PackingRatio = WTOT / fDEPTH;
-        if (PackingRatio == 0)
-            PackingRatio = 1.0;
+        if (PackingRatio == 0) PackingRatio = 1.0;
         WTOTD = WTOTD + W1000;
         DroughtUnit = WDROUGHT / (800.0 - KBDIThreshold);
 
@@ -475,119 +498,101 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     }
 
     // Herbaceous Load Transfers
-    // fTemp = Cure(MCHERB, fGSI, HerbFM.GetGreenupThreshold(), HerbFM.GetMaxGSI());
-    fTemp = Cure(fGSI, fGreenupThreshold, fGSIMax);
+	//fTemp = Cure(MCHERB, fGSI, HerbFM.GetGreenupThreshold(), HerbFM.GetMaxGSI());
+    if (fGSI >= 0.0)
+        m_GSI = fGSI;
+	fTemp = Cure(fGSI);
+	
+	WTOTD = W1P + W10 + W100 + W1000;					// Total Dead Fuel Loading
+	WTOTL = WHERBP + WWOOD;								// Total Live Fuel Loading
+	WTOT = WTOTD + WTOTL;								// Total Fuel Loading
+	W1N = W1P * (1.0 - STD);							// Net 1hr Fuel Loading
+	W10N = W10 * (1.0 - STD);							// Net 10hr Fuel Loading
+	W100N = W100 * (1.0 - STD);							// Net 100hr Fuel Loading
+	WHERBN = WHERBP * (1.0 - STL);						// Net Herbaceous Fuel Loading
+	WWOODN = WWOOD * (1.0 - STL);						// Net Woody Fuel Loading
+	WTOTLN = WTOTL * (1.0 - STL);						// Net Total Live Fuel Lodaing
+	RHOBED = (WTOT - W1000) / fDEPTH;					// Bulk density of the fuel bed
+	RHOBAR = ((WTOTL * RHOL) + (WTOTD * RHOD)) / WTOT;  // Weighted particle density of the fuel bed
+	BETBAR = RHOBED / RHOBAR;							// Ratio of bulk density to particle density
 
-    WTOTD = W1P + W10 + W100 + W1000;                  // Total Dead Fuel Loading
-    WTOTL = WHERBP + WWOOD;                            // Total Live Fuel Loading
-    WTOT = WTOTD + WTOTL;                              // Total Fuel Loading
-    W1N = W1P * (1.0 - STD);                           // Net 1hr Fuel Loading
-    W10N = W10 * (1.0 - STD);                          // Net 10hr Fuel Loading
-    W100N = W100 * (1.0 - STD);                        // Net 100hr Fuel Loading
-    WHERBN = WHERBP * (1.0 - STL);                     // Net Herbaceous Fuel Loading
-    WWOODN = WWOOD * (1.0 - STL);                      // Net Woody Fuel Loading
-    WTOTLN = WTOTL * (1.0 - STL);                      // Net Total Live Fuel Lodaing
-    RHOBED = (WTOT - W1000) / fDEPTH;                  // Bulk density of the fuel bed
-    RHOBAR = ((WTOTL * RHOL) + (WTOTD * RHOD)) / WTOT; // Weighted particle density of the fuel bed
-    BETBAR = RHOBED / RHOBAR;                          // Ratio of bulk density to particle density
-
-    // If live net fuel loading is greater than 0, calculate the
-    // Live Fuel Moisture of Extinction
-    if (WTOTLN > 0)
+    // If live net fuel loading is greater than 0, calculate the 
+	// Live Fuel Moisture of Extinction
+	if (WTOTLN > 0)
     {
         HN1 = W1N * exp(-138.0 / SG1);
-        HN10 = W10N * exp(-138.0 / SG10);
+        HN10 =W10N  * exp(-138.0 / SG10);
         HN100 = W100N * exp(-138.0 / SG100);
         if ((-500 / SGHERB) < -180.218)
-        {
-            HNHERB = 0;
-        }
+        {HNHERB = 0;}
         else
-        {
-            HNHERB = WHERBN * exp(-500.0 / SGHERB);
-        }
+        {HNHERB = WHERBN * exp(-500.0 / SGHERB);}
 
         if ((-500 / SGWOOD) < -180.218)
-        {
-            HNWOOD = 0;
-        }
+        {HNWOOD = 0;}
         else
-        {
-            HNWOOD = WWOODN * exp(-500.0 / SGWOOD);
-        }
+        {HNWOOD = WWOODN * exp(-500.0 / SGWOOD);}
 
         if ((HNHERB + HNWOOD) == 0)
-        {
-            WRAT = 0;
-        }
+        {WRAT = 0;}
         else
-        {
-            WRAT = (HN1 + HN10 + HN100) / (HNHERB + HNWOOD);
-        }
+        {WRAT = (HN1 + HN10 + HN100) / (HNHERB + HNWOOD);}
         MCLFE = ((MC1 * HN1) + (MC10 * HN10) + (MC100 * HN100)) / (HN1 + HN10 + HN100);
         MXL = (2.9 * WRAT * (1.0 - MCLFE / MXD) - 0.226) * 100;
     }
     else
+    {MXL = 0;}
+
+	if (MXL < MXD) MXL = MXD;
+	SA1 = (W1P / RHOD) * SG1;           // Surface area of dead 1hr fuel
+	SA10 = (W10 / RHOD) * SG10;         // Surface area of dead 10hr fuel
+	SA100 = (W100 / RHOD) * SG100;       // Surface area of dead 100hr fuel
+	SAHERB = (WHERBP / RHOL) * SGHERB;   // Surface area of live herbaceous fuel
+	SAWOOD = (WWOOD / RHOL) * SGWOOD;    // Surface area of live woody fuel
+	SADEAD = SA1 + SA10 + SA100;		// Surface area of dead fuel
+	SALIVE = SAHERB + SAWOOD;			// Surface area of live fuel
+
+	if (SADEAD <= 0) return(0);
+
+	F1 = SA1 / SADEAD;      //Proportion of dead-fuel surface area in 1-hour class,used as a weighting factor for ROS calculation
+	F10 = SA10 / SADEAD;    //Proportion of dead-fuel surface area in 10-hour class,used as a weighting factor for ROS calculation
+	F100 = SA100 / SADEAD;  //Proportion of dead-fuel surface area in 100-hour class,used as a weighting factor for ROS calculation
+    if (WTOTL <=0)
     {
-        MXL = 0;
-    }
-
-    if (MXL < MXD)
-        MXL = MXD;
-    SA1 = (W1P / RHOD) * SG1;          // Surface area of dead 1hr fuel
-    SA10 = (W10 / RHOD) * SG10;        // Surface area of dead 10hr fuel
-    SA100 = (W100 / RHOD) * SG100;     // Surface area of dead 100hr fuel
-    SAHERB = (WHERBP / RHOL) * SGHERB; // Surface area of live herbaceous fuel
-    SAWOOD = (WWOOD / RHOL) * SGWOOD;  // Surface area of live woody fuel
-    SADEAD = SA1 + SA10 + SA100;       // Surface area of dead fuel
-    SALIVE = SAHERB + SAWOOD;          // Surface area of live fuel
-
-    if (SADEAD <= 0)
-        return (0);
-
-    F1 = SA1 / SADEAD;     // Proportion of dead-fuel surface area in 1-hour class,used as a weighting factor for ROS calculation
-    F10 = SA10 / SADEAD;   // Proportion of dead-fuel surface area in 10-hour class,used as a weighting factor for ROS calculation
-    F100 = SA100 / SADEAD; // Proportion of dead-fuel surface area in 100-hour class,used as a weighting factor for ROS calculation
-    if (WTOTL <= 0)
-    {
-        FHERB = 0;
-        FWOOD = 0;
+       FHERB = 0;
+       FWOOD = 0;
     }
     else
     {
-        FHERB = SAHERB / SALIVE;
-        FWOOD = SAWOOD / SALIVE;
+       FHERB = SAHERB / SALIVE;
+       FWOOD = SAWOOD / SALIVE;
     }
-    FDEAD = SADEAD / (SADEAD + SALIVE);                  // Fraction of Dead Fuel Surface area to total loading
-    FLIVE = SALIVE / (SADEAD + SALIVE);                  // Fraction of Live Fuel Surface area to total loading
-    WDEADN = (F1 * W1N) + (F10 * W10N) + (F100 * W100N); // Weighted deaf-fuel loading
+    FDEAD = SADEAD / (SADEAD + SALIVE);		// Fraction of Dead Fuel Surface area to total loading
+    FLIVE = SALIVE / (SADEAD + SALIVE);		// Fraction of Live Fuel Surface area to total loading
+    WDEADN = (F1 * W1N) + (F10 * W10N) + (F100 * W100N);	// Weighted deaf-fuel loading
 
     if (SGWOOD > 1200 && SGHERB > 1200)
-    {
-        WLIVEN = WTOTLN;
-    }
+    {WLIVEN = WTOTLN;}
     else
-    {
-        WLIVEN = (FWOOD * WWOODN) + (FHERB * WHERBN);
-    }
+    {WLIVEN = (FWOOD * WWOODN) + (FHERB * WHERBN);}
 
-    // Characteristic surface area-to-volume ratio of dead fuel, surface area weighted
-    SGBRD = (F1 * SG1) + (F10 * SG10) + (F100 * SG100);
+	// Characteristic surface area-to-volume ratio of dead fuel, surface area weighted
+	SGBRD = (F1 * SG1) + (F10 * SG10) + (F100 * SG100);
 
-    // Characteristic surface area-to-volume ratio of live fuel, surface area weighted.
-    SGBRL = (FHERB * SGHERB) + (FWOOD * SGWOOD);
+	// Characteristic surface area-to-volume ratio of live fuel, surface area weighted.
+	SGBRL = (FHERB * SGHERB) + (FWOOD * SGWOOD);
 
-    // Characteristic surface area-to-volume ratio of fuel bed, surface area weighted.
-    SGBRT = (FDEAD * SGBRD) + (FLIVE * SGBRL);
+	// Characteristic surface area-to-volume ratio of fuel bed, surface area weighted.
+	SGBRT = (FDEAD * SGBRD) + (FLIVE * SGBRL);
 
-    // Optimum packing ratio, surface area weighted
-    BETOP = 3.348 * pow(SGBRT, -0.8189);
+	// Optimum packing ratio, surface area weighted
+	BETOP = 3.348 * pow(SGBRT, -0.8189);
 
-    // Weighted maximum reaction velocity of surface area
-    GMAMX = pow(SGBRT, 1.5) / (495.0 + 0.0594 * pow(SGBRT, 1.5));
-    AD = 133 * pow(SGBRT, -0.7913);
-    // Weighted optimum reaction velocity of surface area
-    GMAOP = GMAMX * pow((BETBAR / BETOP), AD) * exp(AD * (1.0 - (BETBAR / BETOP)));
+	// Weighted maximum reaction velocity of surface area
+	GMAMX = pow(SGBRT, 1.5) / (495.0 + 0.0594 * pow(SGBRT, 1.5));
+	AD = 133 * pow(SGBRT, -0.7913);
+	// Weighted optimum reaction velocity of surface area
+	GMAOP = GMAMX * pow((BETBAR / BETOP), AD) * exp(AD * (1.0 - (BETBAR / BETOP)));
 
     ZETA = exp((0.792 + 0.681 * pow(SGBRT, 0.5)) * (BETBAR + 0.1));
     ZETA = ZETA / (192.0 + 0.2595 * SGBRT);
@@ -596,34 +601,29 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     WTMCL = (FHERB * MCHERB) + (FWOOD * MCWOOD);
     DEDRT = WTMCD / MXD;
     LIVRT = WTMCL / MXL;
-    ETAMD = 1.0 - 2.59 * DEDRT + 5.11 * pow(DEDRT, 2.0) - 3.52 * pow(DEDRT, 3.0);
-    ETAML = 1.0 - 2.59 * LIVRT + 5.11 * pow(LIVRT, 2.0) - 3.52 * pow(LIVRT, 3.0);
-    if (ETAMD < 0)
-        ETAMD = 0;
-    if (ETAMD > 1)
-        ETAMD = 1;
-    if (ETAML < 0)
-        ETAML = 0;
-    if (ETAML > 1)
-        ETAML = 1;
+    ETAMD = 1.0 - 2.59 * DEDRT + 5.11 * pow(DEDRT,2.0) - 3.52 * pow(DEDRT, 3.0);
+    ETAML = 1.0 - 2.59 * LIVRT + 5.11 * pow(LIVRT,2.0) - 3.52 * pow(LIVRT, 3.0);
+    if (ETAMD < 0) ETAMD = 0;
+    if (ETAMD > 1) ETAMD = 1;
+    if (ETAML < 0) ETAML = 0;
+    if (ETAML > 1) ETAML = 1;
 
     B = 0.02526 * pow(SGBRT, 0.54);
-    C = 7.47 * exp(-0.133 * pow(SGBRT, 0.55));
+    C = 7.47 * exp(-0.133 * pow(SGBRT,0.55));
     E = 0.715 * exp(-3.59 * pow(10.0, -4.0) * SGBRT);
     UFACT = C * pow(BETBAR / BETOP, -1 * E);
 
     /* HL = HD */
     IR = GMAOP * ((WDEADN * HD * ETASD * ETAMD) + (WLIVEN * HD * ETASL * ETAML));
-    // cout << GMAOP << " " << WDEADN << " " << HD << " " << ETASD << " " << ETAMD << " " << WLIVEN << " " << ETASL <<" " << ETAML << endl;
     fWNDFC = WNDFC;
 
-    if (88.0 * (double)(iWS)*fWNDFC > 0.9 * IR)
+    if (88.0 * (double) (iWS) * fWNDFC > 0.9 * IR)
     {
         PHIWND = UFACT * pow(0.9 * IR, B);
     }
     else
     {
-        PHIWND = UFACT * pow((double)(iWS) * 88.0 * fWNDFC, B);
+        PHIWND = UFACT * pow((double) (iWS) * 88.0 * fWNDFC, B);
     }
 
     // Actual slopes in degrees (>5) can now be input
@@ -632,28 +632,28 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     switch (iSlopeCls)
     {
     case 1:
-        slpfct = 0.267;
-        break;
+      slpfct = 0.267;
+      break;
     case 2:
-        slpfct = 0.533;
-        break;
+      slpfct = 0.533;
+      break;
     case 3:
-        slpfct = 1.068;
-        break;
+      slpfct = 1.068;
+      break;
     case 4:
-        slpfct = 2.134;
-        break;
+      slpfct = 2.134;
+      break;
     case 5:
-        slpfct = 4.273;
-        break;
+      slpfct = 4.273;
+      break;
     default:
         slpfct = 5.275 * (tan(degreesToRadians((double)iSlopeCls)));
         break;
     }
-    // cout << slpfct << endl;
+    //cout << slpfct << endl;
     PHISLP = slpfct * pow(BETBAR, -0.3);
 
-    XF1 = F1 * exp(-138.0 / (double)(SG1)) * (250.0 + 11.16 * MC1);
+    XF1 = F1 * exp(-138.0 / (double) (SG1)) * (250.0 + 11.16 * MC1);
     XF10 = F10 * exp(-138.0 / (double)(SG10)) * (250.0 + 11.16 * MC10);
     XF100 = F100 * exp(-138.0 / (double)(SG100)) * (250.0 + 11.16 * MC100);
     XFHERB = FHERB * exp(-138.0 / (double)(SGHERB)) * (250.0 + 11.16 * MCHERB);
@@ -667,7 +667,7 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     F100E = W100 / WTOTD;
     F1000E = W1000 / WTOTD;
     /* NOTE 4 */
-    if (WTOTL <= 0)
+    if (WTOTL <=0)
     {
         FHERBE = 0;
         FWOODE = 0;
@@ -687,32 +687,28 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     BETOPE = 3.348 * pow(SGBRTE, -0.8189);
     GMAMXE = pow(SGBRTE, 1.5) / (495.0 + 0.0594 * pow(SGBRTE, 1.5));
     ADE = 133 * pow(SGBRTE, -0.7913);
-    GMAOPE = GMAMXE * pow((BETBAR / BETOPE), ADE) * exp(ADE * (1.0 - (BETBAR / BETOPE)));
+    GMAOPE = GMAMXE * pow( (BETBAR/BETOPE), ADE) * exp(ADE * (1.0 - (BETBAR / BETOPE)));
 
     WTMCDE = (F1E * MC1) + (F10E * MC10) + (F100E * MC100) + (F1000E * MC1000);
     WTMCLE = (FHERBE * MCHERB) + (FWOODE * MCWOOD);
     DEDRTE = WTMCDE / MXD;
     LIVRTE = WTMCLE / MXL;
-    ETAMDE = 1.0 - 2.0 * DEDRTE + 1.5 * pow(DEDRTE, 2.0) - 0.5 * pow(DEDRTE, 3.0);
-    ETAMLE = 1.0 - 2.0 * LIVRTE + 1.5 * pow(LIVRTE, 2.0) - 0.5 * pow(LIVRTE, 3.0);
-    if (ETAMDE < 0)
-        ETAMDE = 0;
-    if (ETAMDE > 1)
-        ETAMDE = 1;
-    if (ETAMLE < 0)
-        ETAMLE = 0;
-    if (ETAMLE > 1)
-        ETAMLE = 1;
+    ETAMDE = 1.0 - 2.0 * DEDRTE + 1.5 * pow(DEDRTE,2.0) - 0.5 * pow(DEDRTE, 3.0);
+    ETAMLE = 1.0 - 2.0 * LIVRTE + 1.5 * pow(LIVRTE,2.0) - 0.5 * pow(LIVRTE, 3.0);
+    if (ETAMDE < 0) ETAMDE = 0;
+    if (ETAMDE > 1) ETAMDE = 1;
+    if (ETAMLE < 0) ETAMLE = 0;
+    if (ETAMLE > 1) ETAMLE = 1;
 
     IRE = (FDEADE * WDEDNE * HD * ETASD * ETAMDE);
     /* HL = HD */
-    IRE = GMAOPE * (IRE + (FLIVEE * WLIVNE * (double)(HD)*ETASL * ETAMLE));
+    IRE = GMAOPE * (IRE + (FLIVEE * WLIVNE * (double) (HD) * ETASL * ETAMLE));
     TAU = 384.0 / SGBRT;
     *fERC = 0.04 * IRE * TAU;
-    // cout << F1E  << " " << SG1 << " " << F10E << " " <<  SG10 << " " << F100E << " " <<SG100 << " " << F1000E << " " << SG1000 << endl;
-    // cout << FDEADE << " " << SGBRDE << " " << FLIVEE << " " <<  SGBRLE << endl;
-    // cout << IRE << " " << TAU << " " << GMAOPE << " " << pow(SGBRTE, 1.5) << " " << SGBRTE <<  endl;
-    // cout << BETBAR << " " << BETOPE << endl;
+    //cout << F1E  << " " << SG1 << " " << F10E << " " <<  SG10 << " " << F100E << " " <<SG100 << " " << F1000E << " " << SG1000 << endl;
+    //cout << FDEADE << " " << SGBRDE << " " << FLIVEE << " " <<  SGBRLE << endl;
+    //cout << IRE << " " << TAU << " " << GMAOPE << " " << pow(SGBRTE, 1.5) << " " << SGBRTE <<  endl;
+    //cout << BETBAR << " " << BETOPE << endl;
     *fBI = (.301 * pow((*fSC * *fERC), 0.46)) * 10.0;
     ERC = *fERC;
     BI = *fBI;
@@ -720,39 +716,37 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     // Finally, calculate the Igntion Component
     double TMPPRM = 0.0, PNORM1 = 0.00232, PNORM2 = 0.99767;
     double QIGN = 0.0, CHI = 0.0, PI = 0.0, SCN = 0.0, PFI = 0.0;
-    IC = 0.0;
-    if (SCM <= 0)
-        IC = 0;
+	IC = 0.0;
+    if (SCM <= 0) IC = 0;
 
     // Replace iTemp with the Nelson-derived fuel surface temperature
-    TMPPRM = FuelTemperature;
-    // TMPPRM = OneHourFM.meanWtdTemperature();
-    QIGN = 144.5 - (0.266 * TMPPRM) - (0.00058 * TMPPRM * TMPPRM) - (0.01 * TMPPRM * MC1) + 18.54 * (1.0 - exp(-0.151 * MC1)) + 6.4 * MC1;
+	TMPPRM = FuelTemperature;
+	//TMPPRM = OneHourFM.meanWtdTemperature();
+    QIGN = 144.5 - (0.266 * TMPPRM) - (0.00058 * TMPPRM * TMPPRM)
+             - (0.01 * TMPPRM * MC1)
+          + 18.54 * (1.0 - exp(-0.151 * MC1))
+          + 6.4 * MC1;
 
-    if (QIGN >= 344.0)
+    if (QIGN >= 344.0) 
         IC = 0;
     else
     {
         CHI = (344.0 - QIGN) / 10.0;
-        if ((pow(CHI, 3.66) * 0.000923 / 50) <= PNORM1)
+        if ((pow(CHI, 3.66) * 0.000923 / 50.0) <= PNORM1) 
             IC = 0;
         else
         {
-            PI = ((pow(CHI, 3.66) * 0.000923 / 50) - PNORM1) * 100.0 / PNORM2;
-            if (PI < 0)
-                PI = 0;
-            if (PI > 100)
-                PI = 100;
+            PI = ((pow(CHI, 3.66) * 0.000923 / 50.0) - PNORM1) * 100.0 / PNORM2;
+            if (PI < 0.0) PI = 0.0;
+            if (PI > 100.0) PI = 100.0;
             SCN = 100.0 * SC / SCM;
-            if (SCN > 100.0)
-                SCN = 100.0;
+            if (SCN > 100.0) SCN = 100.0;
             PFI = pow(SCN, 0.5);
             IC = 0.10 * PI * PFI;
         }
     }
 
-    if (SC < 0.00001)
-        IC = 0;
+    if (SC < 0.00001) IC = 0.0;
     *fIC = IC;
 
     /* Reset Just To Be Safe */
@@ -762,7 +756,9 @@ int NFDRS4::iCalcIndexes(int iWS, int iSlopeCls, double *fSC, double *fERC, doub
     W1000 = L1000 * CTA;
     WWOOD = LWOOD * CTA;
     WDROUGHT = LDROUGHT * CTA;
+
     return (1);
+
 }
 
 double NFDRS4::GetXDaysPrecipitation(int nDays)

@@ -1,19 +1,26 @@
 #include <iostream>
 #include <vector>
 #include <netcdf>
+#include <string>
 #include "nfdrs4.h"
 
 using namespace std;
 
+constexpr const char *INPUT_DIR = "../../data/";
+constexpr const char *OUTPUT_DIR = "../../data/";
+constexpr const int m_regObsHour = 13;
+
+
 // Function to read variables from output_dfm.nc
-void ReadDFMOutput(const std::string& filename,
-                   std::vector<double>& oneHourMedians,
-                   std::vector<double>& fuelTemperatures,
-                   std::vector<double>& tenHourMedians,
-                   std::vector<double>& hundredHourMedians,
-                   std::vector<double>& thousandHourMedians,
-                   size_t& T, size_t& N, size_t& M)
+void ReadDFMOutput(const string &filename,
+                   vector<double> &oneHourMedians,
+                   vector<double> &fuelTemperatures,
+                   vector<double> &tenHourMedians,
+                   vector<double> &hundredHourMedians,
+                   vector<double> &thousandHourMedians,
+                   size_t &T, size_t &N, size_t &M)
 {
+    cout << "Reading " << filename << endl;
     try
     {
         netCDF::NcFile dfmFile(filename, netCDF::NcFile::read);
@@ -36,11 +43,11 @@ void ReadDFMOutput(const std::string& filename,
         thousandHourMedians.resize(totalSize);
 
         // Get the variables
-        netCDF::NcVar oneHourMediansVar = dfmFile.getVar("oneHourMedians");
-        netCDF::NcVar fuelTemperaturesVar = dfmFile.getVar("fuelTemperatures");
-        netCDF::NcVar tenHourMediansVar = dfmFile.getVar("tenHourMedians");
-        netCDF::NcVar hundredHourMediansVar = dfmFile.getVar("hundredHourMedians");
-        netCDF::NcVar thousandHourMediansVar = dfmFile.getVar("thousandHourMedians");
+        netCDF::NcVar oneHourMediansVar = dfmFile.getVar("MC1");
+        netCDF::NcVar fuelTemperaturesVar = dfmFile.getVar("FuelTemp");
+        netCDF::NcVar tenHourMediansVar = dfmFile.getVar("MC10");
+        netCDF::NcVar hundredHourMediansVar = dfmFile.getVar("MC100");
+        netCDF::NcVar thousandHourMediansVar = dfmFile.getVar("MC1000");
 
         // Read the data
         oneHourMediansVar.getVar(&oneHourMedians[0]);
@@ -50,19 +57,22 @@ void ReadDFMOutput(const std::string& filename,
         thousandHourMediansVar.getVar(&thousandHourMedians[0]);
 
         dfmFile.close();
+        cout << "Done\n"
+             << endl;
     }
-    catch (netCDF::exceptions::NcException& e)
+    catch (netCDF::exceptions::NcException &e)
     {
-        std::cerr << "NetCDF Error while reading output_dfm.nc: " << e.what() << std::endl;
+        cerr << "NetCDF Error while reading " << filename << ": " << e.what() << endl;
         exit(EXIT_FAILURE);
     }
 }
 
 // Function to read variables from output_lfm.nc
-void ReadLFMOutput(const std::string& filename,
-                   std::vector<double>& woodyFM,
-                   std::vector<double>& herbaceousFM,
-                   size_t& T, size_t& N, size_t& M)
+void ReadLFMOutput(const string &filename,
+                   vector<double> &woodyFM,
+                   vector<double> &herbaceousFM,
+                   vector<double> &gsi,
+                   size_t &T, size_t &N, size_t &M)
 {
     try
     {
@@ -81,29 +91,34 @@ void ReadLFMOutput(const std::string& filename,
 
         woodyFM.resize(totalSize);
         herbaceousFM.resize(totalSize);
+        gsi.resize(totalSize);
 
         // Get the variables
-        netCDF::NcVar woodyFMVar = lfmFile.getVar("woodyFM");
-        netCDF::NcVar herbaceousFMVar = lfmFile.getVar("herbaceousFM");
+        netCDF::NcVar woodyFMVar = lfmFile.getVar("MCWOOD");
+        netCDF::NcVar herbaceousFMVar = lfmFile.getVar("MCHERB");
+        netCDF::NcVar gsiVar = lfmFile.getVar("GSI");
 
         // Read the data
         woodyFMVar.getVar(&woodyFM[0]);
         herbaceousFMVar.getVar(&herbaceousFM[0]);
+        gsiVar.getVar(&gsi[0]);
 
         lfmFile.close();
+        cout << "Done\n" << endl;
     }
-    catch (netCDF::exceptions::NcException& e)
+    catch (netCDF::exceptions::NcException &e)
     {
-        std::cerr << "NetCDF Error while reading " << filename << ": " << e.what() << std::endl;
+        cerr << "NetCDF Error while reading " << filename << ": " << e.what() << endl;
         exit(EXIT_FAILURE);
     }
 }
 
 // Function to read variables from input_calc.nc
-void ReadCalcInput(const std::string& filename,
-                   std::vector<double>& windSpeed,
-                   std::vector<int>& slopeClass,
-                   size_t& T, size_t& N, size_t& M)
+void ReadCalcInput(const string &filename,
+                   vector<double> &windSpeed,
+                   vector<int> &slopeClass,
+                   vector<int> &hour,
+                   size_t &T, size_t &N, size_t &M)
 {
     try
     {
@@ -122,20 +137,71 @@ void ReadCalcInput(const std::string& filename,
 
         windSpeed.resize(totalSize);
         slopeClass.resize(totalSize);
+        hour.resize(totalSize);
 
         // Get the variables
         netCDF::NcVar windSpeedVar = calcFile.getVar("windSpeed");
         netCDF::NcVar slopeClassVar = calcFile.getVar("slopeClass");
+        netCDF::NcVar hourVar = calcFile.getVar("Hour");
 
         // Read the data
         windSpeedVar.getVar(&windSpeed[0]);
         slopeClassVar.getVar(&slopeClass[0]);
+        hourVar.getVar(&hour[0]);
 
         calcFile.close();
+        cout << "Done\n"
+             << endl;
     }
-    catch (netCDF::exceptions::NcException& e)
+    catch (netCDF::exceptions::NcException &e)
     {
-        std::cerr << "NetCDF Error while reading " << filename << ": " << e.what() << std::endl;
+        cerr << "NetCDF Error while reading " << filename << ": " << e.what() << endl;
+        exit(EXIT_FAILURE);
+    }
+}
+
+void ReadLFMInput(const string &filename,
+                    vector<double> &prec24,
+                    vector<double> &maxTemp,
+                    vector<double> &annAvgPrec,
+                   size_t &T, size_t &N, size_t &M)
+{
+    try
+    {
+        netCDF::NcFile lfmFile(filename, netCDF::NcFile::read);
+
+        // Get the dimensions
+        netCDF::NcDim timeDim = lfmFile.getDim("time");
+        netCDF::NcDim southNorthDim = lfmFile.getDim("south_north");
+        netCDF::NcDim westEastDim = lfmFile.getDim("west_east");
+
+        T = timeDim.getSize();
+        N = southNorthDim.getSize();
+        M = westEastDim.getSize();
+
+        size_t totalSize = T * N * M;
+
+        prec24.resize(totalSize);
+        maxTemp.resize(totalSize);
+        annAvgPrec.resize(totalSize);
+
+        // Get the variables
+        netCDF::NcVar prec24Var = lfmFile.getVar("PPT24");
+        netCDF::NcVar maxTempVar = lfmFile.getVar("MaxTemp");
+        netCDF::NcVar annAvgPrecVar = lfmFile.getVar("AnnAvgPrec");
+
+        // Read the data
+        prec24Var.getVar(&prec24[0]);
+        maxTempVar.getVar(&maxTemp[0]);
+        annAvgPrecVar.getVar(&annAvgPrec[0]);
+
+        lfmFile.close();
+        cout << "Done\n"
+             << endl;
+    }
+    catch (netCDF::exceptions::NcException &e)
+    {
+        cerr << "NetCDF Error while reading " << filename << ": " << e.what() << endl;
         exit(EXIT_FAILURE);
     }
 }
@@ -145,64 +211,107 @@ int main()
     size_t T_dfm, N_dfm, M_dfm;
     size_t T_lfm, N_lfm, M_lfm;
     size_t T_calc, N_calc, M_calc;
+    size_t T_lfm_input, N_lfm_input, M_lfm_input;
 
-    std::vector<double> oneHourMedians;
-    std::vector<double> fuelTemperatures;
-    std::vector<double> tenHourMedians;
-    std::vector<double> hundredHourMedians;
-    std::vector<double> thousandHourMedians;
+    // output_dfm.nc variables
+    vector<double> oneHourMedians;
+    vector<double> fuelTemperatures;
+    vector<double> tenHourMedians;
+    vector<double> hundredHourMedians;
+    vector<double> thousandHourMedians;
 
-    std::vector<double> woodyFM;
-    std::vector<double> herbaceousFM;
+    // output_lfm.nc variables
+    vector<double> woodyFM;
+    vector<double> herbaceousFM;
+    vector<double> gsi;
 
-    std::vector<double> windSpeed;
-    std::vector<int> slopeClass;
+    // input_calc.nc variables
+    vector<double> windSpeed;
+    vector<int> slopeClass;
+    vector<int> hour;
+
+    // input_lfm.nc variables
+    vector<double> prec24;
+    vector<double> maxTemp;
+    vector<double> annAvgPrec;
 
     // Read data from output_dfm.nc
-    ReadDFMOutput("output_dfm.nc", oneHourMedians, fuelTemperatures, tenHourMedians, hundredHourMedians, thousandHourMedians, T_dfm, N_dfm, M_dfm);
+    ReadDFMOutput(INPUT_DIR + string("output_dfm.nc"), oneHourMedians, fuelTemperatures, tenHourMedians, hundredHourMedians, thousandHourMedians, T_dfm, N_dfm, M_dfm);
 
     // Read data from output_lfm.nc
-    ReadLFMOutput("output_lfm.nc", woodyFM, herbaceousFM, T_lfm, N_lfm, M_lfm);
+    ReadLFMOutput(INPUT_DIR + string("output_lfm.nc"), woodyFM, herbaceousFM, gsi, T_lfm, N_lfm, M_lfm);
 
     // Read data from input_calc.nc
-    ReadCalcInput("input_calc.nc", windSpeed, slopeClass, T_calc, N_calc, M_calc);
+    ReadCalcInput(INPUT_DIR + string("input_calc.nc"), windSpeed, slopeClass, hour, T_calc, N_calc, M_calc);
 
-    // TODO: Check if dimensions of input data match??
-    if (T_dfm != T_lfm || T_dfm != T_calc || N_dfm != N_lfm || N_dfm != N_calc || M_dfm != M_lfm || M_dfm != M_calc)
+    // Read data from input_lfm.nc
+    ReadLFMInput(INPUT_DIR + string("input_lfm.nc"), prec24, maxTemp, annAvgPrec, T_lfm_input, N_lfm_input, M_lfm_input);
+
+    if ((T_dfm / 24) != T_lfm || N_dfm != N_lfm || M_dfm != M_lfm)
     {
-        std::cerr << "Error: Dimensions of input data do not match." << std::endl;
+        cerr << "Error: output_dfm.nc and output_lfm.nc dimensions don't match." << endl;
         return EXIT_FAILURE;
     }
 
-    size_t T = T_dfm;
-    size_t N = N_dfm;
-    size_t M = M_dfm;
+    if (T_dfm != T_calc || N_dfm != N_calc || M_dfm != M_calc)
+    {
+        cerr << "Error: output_dfm.nc and input_calc.nc dimensions don't match." << endl;
+        return EXIT_FAILURE;
+    }
+
+    if ((T_dfm / 24) != T_lfm_input || N_dfm != N_lfm_input || M_dfm != M_lfm_input)
+    {
+        cerr << "Error: output_dfm.nc and input_lfm.nc dimensions don't match." << endl;
+        return EXIT_FAILURE;
+    }
+
+    const size_t& T = T_dfm;
+    const size_t& N = N_dfm;
+    const size_t& M = M_dfm;
 
     size_t totalSize = T * N * M;
-    std::vector<double> output(totalSize);
-    
+    vector<NFDRS4> nfdrs(totalSize);
+
+    vector<double> fSC(totalSize), fERC(totalSize), fBI(totalSize), fIC(totalSize), KBDI(totalSize);
+
     for (size_t t = 0; t < T; ++t)
     {
         for (size_t i = 0; i < N; ++i)
         {
             for (size_t j = 0; j < M; ++j)
             {
+                int day = t / 4;
                 size_t index = t * N * M + i * M + j;
+                size_t day_index = day * N * M + i * M + j;
 
-                // Get the input variables
-                double oneHourFM = oneHourMedians[index];
-                double tenHourFM = tenHourMedians[index];
-                double hundredHourFM = hundredHourMedians[index];
-                double thousandHourFM = thousandHourMedians[index];
-                double fuelTemp = fuelTemperatures[index];
+                // output_dfm.nc variables
+                double MC1 = oneHourMedians[index];
+                double MC10 = tenHourMedians[index];
+                double MC100 = hundredHourMedians[index];
+                double MC1000 = thousandHourMedians[index];
+                double FuelTemperature = fuelTemperatures[index];
+                
+                // output_lfm.nc variables
+                double MCWOOD = woodyFM[day_index];
+                double MCHERB = herbaceousFM[day_index];
 
-                double woodyFMVal = woodyFM[index];
-                double herbaceousFMVal = herbaceousFM[index];
+                // input_calc.nc variables
+                double WS = windSpeed[index];
+                int SlopeClass = slopeClass[index];
+                int Hour = hour[index];
 
-                double windSpeedVal = windSpeed[index];
-                int slopeClassVal = slopeClass[index];
+                // input_lfm.nc variables
+                double PrecipAmt = prec24[day_index];
+                double MaxTemp = maxTemp[day_index];
+                double AnnAvgPrec = annAvgPrec[day_index];
 
-                // Calculations
+                if (Hour == m_regObsHour)
+                {
+                    nfdrs[index].iCalcKBDI(PrecipAmt, MaxTemp, nfdrs[index].GetCummPrecip(), nfdrs[index].GetYKBDI(), AnnAvgPrec);
+                }
+                KBDI[index] = nfdrs[index].GetYKBDI();
+                nfdrs[index].iSetFuelMoistures(MC1, MC10, MC100, MC1000, MCWOOD, MCHERB, FuelTemperature);
+	            nfdrs[index].iCalcIndexes((int)WS, SlopeClass, &fSC[index], &fERC[index], &fBI[index], &fIC[index]);   
             }
         }
     }
