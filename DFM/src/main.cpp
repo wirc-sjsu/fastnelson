@@ -84,9 +84,9 @@ void NelsonModel()
 {
     printf("Reading data from file...");
     auto data = ReadNetCDF();
-    printf("\tDone\n");
 
     const size_t T = data.T, N = data.N, M = data.M; // T timesteps, NxM Grid
+    double bpr = 0.02179999999;
 
     printf("Memory Allocation Beginning...");
 
@@ -157,7 +157,6 @@ void NelsonModel()
                     double rh = data.rhData[index_data];
                     double sr = data.srData[index_data];
                     double ppt = data.pptData[index_data];
-                    double bpr = 0.02179999999;
 
                     OneHourFM[index_fm].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
                     oneHourMedians[index_data] = OneHourFM[index_fm].medianRadialMoisture() * 100.0;

@@ -127,7 +127,6 @@ void LFMModel()
     printf("Memory Allocation Beginning...\n");
 
     // Initialize Live Fuel Moisture models
-    vector<LiveFuelMoisture> GsiFM(N * M);
     vector<LiveFuelMoisture> HerbFM(N * M);
     vector<LiveFuelMoisture> WoodyFM(N * M);
 
@@ -142,9 +141,10 @@ void LFMModel()
 
     data.moveDataToDevice();
 
-#pragma acc data copy(GsiFM[0:N*M], HerbFM[0:N*M], WoodyFM[0:N*M], \
+#pragma acc data copy(HerbFM[0:N*M], WoodyFM[0:N*M], \
                       nConsecutiveSnowDays[0:N*M], \
-                      MCHERB_array[0:T*N*M], MCWOOD_array[0:T*N*M])
+                      MCGSI_array[0:T*N*M], MCHERB_array[0:T*N*M], \
+                      MCWOOD_array[0:T*N*M])
     {
 #pragma acc parallel loop collapse(2)
         for (size_t i = 0; i < N; ++i)
@@ -154,12 +154,10 @@ void LFMModel()
                 size_t index = i * M + j;
 
                 double Lat = data.latData[index];
-                GsiFM[index].Initialize(Lat, true, false);
                 HerbFM[index].Initialize(Lat, true, false);
                 WoodyFM[index].Initialize(Lat, false, false);
 
                 // Set LFM parameters
-                GsiFM[index].SetLFMParameters(1.0, 0.5, 0.0, 150.0);
                 HerbFM[index].SetLFMParameters(1.0, 0.5, 30.0, 250.0);
                 WoodyFM[index].SetLFMParameters(1.0, 0.5, 50.0, 200.0);
             }
@@ -205,11 +203,10 @@ void LFMModel()
                         nConsecutiveSnowDays[index] = 0;
                     bool isSnowDay = nConsecutiveSnowDays[index] >= 5;
 
-                    GsiFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(GsiFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
                     HerbFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(HerbFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
                     WoodyFM[index].Update(Temp, MaxTemp, MinTemp, RH, MinRH, Julian, GetXDaysPrecipitation(WoodyFM[index].GetNumPrecipDays()), thisUtcTime.timestamp());
 
-                    double MCGSI = GsiFM[index].CalcRunningAvgGSI();
+                    double MCGSI = HerbFM[index].CalcRunningAvgGSI();
                     double MCHERB = HerbFM[index].GetMoisture(isSnowDay);
                     double MCWOOD = WoodyFM[index].GetMoisture(isSnowDay);
 
