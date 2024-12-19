@@ -5,44 +5,41 @@ Isolated NFDRS Nelson model for testing GPU implementation.
 ### Dependencies
 | Name        | Version     |
 | ----------- | ----------- |
-| CMake       | 3.25.1      |
-| nvc++       | 23.11       |
+| CMake       | >= 3.10     |
+| nvc++       | 24.7        |
 
-**Note**: The nvc++ compiler is part of NVIDIA's HPC SDK (v23.11)
+**Note**: The nvc++ compiler is part of NVIDIA's HPC SDK
 
 
-### How to run the code
+### Bulding and Running the Code
+1. Import the necessary modules (`cmake` and `nvhpc`)
+   
+Example:
+```bash
+module load cmake/3.24.2
+module load nvhpc/24.7
+```
+2. `cd` into `scripts/` and run `install_libs.sh`
 
-1. Import the necessary Modules:
+3. `cd` into the root directory which is `nelson_model/`
+   
+4. Create a `build/` directory and `cd` into that using: `mkdir build && cd build`
+   
+5. Run `cmake` in this directory: `cmake ..`
+   
+6. Build the project by running `make`
+   
+7. Create a link to the dataset in the main directory:
+   
 ```bash
-module load cmake-3.25.1-gcc-10.2.0-sgz3pso
-module load nvhpc/23.11
+ln -sf ../../data/nelson_model_gridded_input_2019.nc input_dfm.nc
 ```
-2. `cd` into the root directory which is `/nelson_model`
-3. Create a `/build` directory and `cd` into that using:
-```bash
-mkdir build && cd build
-```
-4. Run `cmake` in this directory
-```bash
-cmake ..
-```
-5. Build the project by running `make`
-```bash
-make
-```
-6. Create a link to the dataset in the main directory
-```bash
-ln -s ../weather_CHOC1_2022.csv ./data.csv
-```
-7. Run the executable
-```bash
-./test_nelson_model
-```
+
+8. Run the executable: `cd DFM && ./DFM`
+
 
 ### Running on different cores
-To run the code on a **Single Core CPU**, use the following flags in 
-the `CMakeLists.txt` file:
+To run the code on a **Single Core CPU**, use the following flags in the `CMakeLists.txt` file of the `DFM/` sub-module:
 ```cmake
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -acc=host -gpu=managed -Minfo=accel")
 ```
