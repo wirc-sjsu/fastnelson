@@ -5,6 +5,7 @@
 #include <string>
 #include <cstdio>
 #include <netcdf>
+
 #include "deadfuelmoisture.h"
 #include "timer.h"
 
@@ -82,14 +83,14 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
 
 void NelsonModel()
 {
-    printf("Reading data from file...");
+    cout << "Reading data from file..." << flush;
     auto data = ReadNetCDF();
+    cout << "\tDone\n" << endl;
 
     const size_t T = data.T, N = data.N, M = data.M; // T timesteps, NxM Grid
     double bpr = 0.02179999999;
 
-    printf("Memory Allocation Beginning...");
-
+    cout << "Memory Allocation Beginning..." << flush;
     // Input Data
     vector<DeadFuelMoisture> OneHourFM(N * M, {0.2, "One Hour"});
     vector<DeadFuelMoisture> TenHourFM(N * M, {0.64, "Ten Hour"});
@@ -102,12 +103,9 @@ void NelsonModel()
     vector<double> tenHourMedians(T * N * M);
     vector<double> hundredHourMedians(T * N * M);
     vector<double> thousandHourMedians(T * N * M);
+    cout << "\tDone" << endl;
 
-    printf("\tDone\n");
-
-
-    printf("\nRunning on %zu Timesteps with a grid size of %zux%zu\n", T, N, M);
-
+    cout << "\nRunning on " << T << " Timesteps with a grid size of " << N << "x" << M << endl;
     data.moveDataToDevice();
 
 #pragma acc data copy(OneHourFM[0 : N * M], TenHourFM[0 : N * M], HundredHourFM[0 : N * M], ThousandHourFM[0 : N * M])
@@ -139,7 +137,7 @@ void NelsonModel()
         for (size_t t = 0; t < T; ++t)
         {
             Timer timer;
-            printf("\nTimestep: %zu/%zu...", (t + 1), T);
+            cout << "\nTimestep: " << (t + 1) << "/" << T << "..." << flush;
 
             double year = data.yearData[t];
             double month = data.monthData[t];
@@ -172,7 +170,7 @@ void NelsonModel()
                     thousandHourMedians[index_data] = ThousandHourFM[index_fm].medianRadialMoisture() * 100.0;
                 }
             }
-            printf("\tDone\n");
+            cout << "\tDone" << endl;
         }
     }
 
