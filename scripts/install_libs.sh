@@ -14,8 +14,8 @@ NC='\033[0m' # No Color
 module purge
 
 # Load required modules
-module load nvhpc/24.7
-module load cmake
+module load nvhpc-hpcx-cuda12/24.9
+module load cmake/3.24.2
 
 # Set installation prefix to "third_party" folder in the parent directory
 INSTALL_PREFIX="$PWD/../third_party"
@@ -95,7 +95,7 @@ install_hdf5() {
 
     # Set compiler flags for position-independent code
     CFLAGS="-fPIC" CXXFLAGS="-fPIC" FCFLAGS="-fPIC" ./configure --prefix="$INSTALL_PREFIX" \
-        --with-zlib="$INSTALL_PREFIX" --enable-hl --enable-fortran --enable-cxx
+        --with-zlib="$INSTALL_PREFIX" --enable-hl --disable-fortran --enable-cxx
 
     make -j$(nproc)
     make install
