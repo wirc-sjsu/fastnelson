@@ -14,8 +14,8 @@ NC='\033[0m' # No Color
 module purge
 
 # Load required modules
-module load nvhpc-hpcx-cuda12/24.9
-module load cmake/3.24.2
+module load nvhpc-hpcx-cuda12
+module load cmake
 
 # Set installation prefix to "third_party" folder in the parent directory
 INSTALL_PREFIX="$PWD/../third_party"
@@ -156,12 +156,12 @@ update_environment_variables() {
     cp "$SHELL_CONFIG_FILE" "${SHELL_CONFIG_FILE}.bak"
 
     # Append LD_LIBRARY_PATH export
-    echo "export LD_LIBRARY_PATH=\"/home/016950414/nelson_model/scripts/../third_party/lib:\$LD_LIBRARY_PATH\"" >> "$SHELL_CONFIG_FILE"
-    export LD_LIBRARY_PATH="/home/016950414/nelson_model/scripts/../third_party/lib:$LD_LIBRARY_PATH"
+    echo "export LD_LIBRARY_PATH=\"$INSTALL_PREFIX/lib:\$LD_LIBRARY_PATH\"" >> "$SHELL_CONFIG_FILE"
+    export LD_LIBRARY_PATH="$INSTALL_PREFIX/lib:$LD_LIBRARY_PATH"
 
     # Append PATH export
-    echo "export PATH=\"\$HOME/.local/bin:\$HOME/cmake-3.25.0/bin:\$PATH:/home/016950414/nelson_model/scripts/../third_party/bin\"" >> "$SHELL_CONFIG_FILE"
-    export PATH="$HOME/.local/bin:$HOME/cmake-3.25.0/bin:$PATH:/home/016950414/nelson_model/scripts/../third_party/bin"
+    echo "export PATH=\"\$HOME/.local/bin:\$PATH:$INSTALL_PREFIX/bin\"" >> "$SHELL_CONFIG_FILE"
+    export PATH="$HOME/.local/bin:\$PATH:$INSTALL_PREFIX/bin"
 
     echo -e "${GREEN}Environment variables updated.${NC}"
     echo -e "${YELLOW}Please restart your terminal or run 'source $SHELL_CONFIG_FILE' to apply the changes.${NC}"

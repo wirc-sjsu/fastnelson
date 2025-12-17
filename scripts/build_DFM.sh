@@ -13,7 +13,7 @@ NC='\033[0m'  # No Color (reset to default)
 module purge
 
 # Load required modules
-module load nvhpc/24.5
+module load nvhpc
 module load cmake
 
 cd ..

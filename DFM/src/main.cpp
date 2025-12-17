@@ -39,16 +39,17 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
 {
     try
     {
+	cout << "\n\tOpening file..." << flush;
         // Open the NetCDF file
         netCDF::NcFile ncFile(filename, netCDF::NcFile::read);
-
+        cout << "\n\tGetting dimensions..." << flush;
         // Get the dimensions
         netCDF::NcDim timeDim = ncFile.getDim("time");
         netCDF::NcDim southNorthDim = ncFile.getDim("south_north");
         netCDF::NcDim westEastDim = ncFile.getDim("west_east");
-
+        
         GridDFMData<float> data(timeDim.getSize(), southNorthDim.getSize(), westEastDim.getSize());
-
+        cout << "\n\tGetting variables..." << flush;
         // Get the variables
         netCDF::NcVar yearVar = ncFile.getVar("Year");
         netCDF::NcVar monthVar = ncFile.getVar("Month");
@@ -58,7 +59,7 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         netCDF::NcVar rhVar = ncFile.getVar("RH");
         netCDF::NcVar srVar = ncFile.getVar("SR");
         netCDF::NcVar pptVar = ncFile.getVar("PPT");
-
+        cout << "\n\tGetting the data..." << flush;
         // Read the data from the variables into the vectors
         yearVar.getVar(&data.yearData[0]);
         monthVar.getVar(&data.monthData[0]);
@@ -68,7 +69,7 @@ GridDFMData<float> ReadNetCDF(const string &filename = INPUT_FILE)
         rhVar.getVar(&data.rhData[0]);
         srVar.getVar(&data.srData[0]);
         pptVar.getVar(&data.pptData[0]);
-
+        cout << "\n\tClosing the file..." << flush;
         // Close the NetCDF file
         ncFile.close();
 
