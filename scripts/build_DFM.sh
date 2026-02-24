@@ -19,19 +19,19 @@ module load cmake
 cd ..
 
 # Create a build directory
-mkdir -p build/DFM/
-cd build/DFM/
+mkdir -p build
+cd build
 
 # Run CMake
-cmake ../..
+cmake ..
 
 # Build the project
 echo -e "${BLUE}Building the project...${NC}"
 make
 
-echo -e "${BLUE}Setting up data files...${NC}"
-ln -sf ../../data/weather_CHOC1_2022.csv data.csv
-ln -sf ../../data/nelson_model_gridded_input_2019.nc data.nc
+#echo -e "${BLUE}Setting up data files...${NC}"
+#ln -sf ../../data/weather_CHOC1_2022.csv data.csv
+#ln -sf ../../data/nelson_model_gridded_input_2019.nc data.nc
 
 # input can be symbolic links in data folder (input_PROJECT.nc) and output should be explicitly in the data folder with output_PROJECT.nc
 
