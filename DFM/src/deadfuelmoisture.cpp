@@ -2458,6 +2458,11 @@ DFMCalcState DeadFuelMoisture::GetState()
 
 bool DeadFuelMoisture::SetState(DFMCalcState state)
 {
+	if (state.m_nodes <= 0)
+	{
+		return false;
+	}
+
 	m_Jday = state.m_JDay;
 	obstime = state.m_obstime;
 	m_Year = state.m_Year;
@@ -2477,10 +2482,10 @@ bool DeadFuelMoisture::SetState(DFMCalcState state)
 	m_rdur = state.m_rdur;
 	m_ra1 = state.m_ra1;
 	m_nodes = state.m_nodes;
-	//m_t.resize(m_nodes);
-	//m_s.resize(m_nodes);
-	//m_d.resize(m_nodes);
-	//m_w.resize(m_nodes);
+	m_t.resize(m_nodes);
+	m_s.resize(m_nodes);
+	m_d.resize(m_nodes);
+	m_w.resize(m_nodes);
 	for (int i = 0; i < m_nodes; i++)
 	{
 		m_t[i] = state.m_t[i];
@@ -2488,6 +2493,7 @@ bool DeadFuelMoisture::SetState(DFMCalcState state)
 		m_d[i] = state.m_d[i];
 		m_w[i] = state.m_w[i];
 	}
+	m_init = true;
 	diffusivity(m_bp1);
 	return true;
 }

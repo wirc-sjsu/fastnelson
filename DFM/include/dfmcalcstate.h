@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdio>
 #include <vector>
 #include <string>
 //#include "device_std::vector.h"
