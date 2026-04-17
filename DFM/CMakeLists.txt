@@ -5,7 +5,7 @@ project(
 )
 
 # Compiler flags for GPU (A100 or GH200)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar -acc -gpu=unified -Minfo=accel")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -w -fast -stdpar=gpu -acc -gpu=managed -Minfo=accel")
 
 # Add the executable and source files
 add_executable(${PROJECT_NAME}

@@ -10,13 +10,6 @@ YELLOW='\033[1;33m'
 BLUE='\033[1;34m'
 NC='\033[0m' # No Color
 
-# Clear any existing modules (adjust based on your environment)
-module purge
-
-# Load required modules
-module load nvhpc-hpcx-cuda12
-module load cmake
-
 # Set installation prefix to "third_party" folder in the parent directory
 INSTALL_PREFIX="$PWD/../third_party"
 

@@ -124,32 +124,46 @@ void NelsonModel()
     hundredHourMediansData.setChunking(netCDF::NcVar::nc_CHUNKED, chunks);
     thousandHourMediansData.setChunking(netCDF::NcVar::nc_CHUNKED, chunks);
 
-#pragma acc data copy(OneHourFM[0:NM], TenHourFM[0:NM], HundredHourFM[0:NM], ThousandHourFM[0:NM]) \
-              create(tempSlice[0:NM], rhSlice[0:NM], srSlice[0:NM], pptSlice[0:NM]) \
-              create(oneHourMediansSlice[0:NM], fuelTemperaturesSlice[0:NM], tenHourMediansSlice[0:NM], \
-                     hundredHourMediansSlice[0:NM], thousandHourMediansSlice[0:NM])
+    // Raw pointers for OpenACC
+    DeadFuelMoisture* oneHourFM      = OneHourFM.data();
+    DeadFuelMoisture* tenHourFM      = TenHourFM.data();
+    DeadFuelMoisture* hundredHourFM  = HundredHourFM.data();
+    DeadFuelMoisture* thousandHourFM = ThousandHourFM.data();
+
+    float* temp = tempSlice.data();
+    float* rh   = rhSlice.data();
+    float* sr   = srSlice.data();
+    float* ppt  = pptSlice.data();
+
+    double* mc1    = oneHourMediansSlice.data();
+    double* fuelT  = fuelTemperaturesSlice.data();
+    double* mc10   = tenHourMediansSlice.data();
+    double* mc100  = hundredHourMediansSlice.data();
+    double* mc1000 = thousandHourMediansSlice.data();
+
+#pragma acc data copy(oneHourFM[0:NM], tenHourFM[0:NM], hundredHourFM[0:NM], thousandHourFM[0:NM]) \
+                 create(temp[0:NM], rh[0:NM], sr[0:NM], ppt[0:NM]) \
+                 create(mc1[0:NM], fuelT[0:NM], mc10[0:NM], mc100[0:NM], mc1000[0:NM])
     {
-        // Initialize per-cell constants once
 #pragma acc parallel loop
         for (size_t idx = 0; idx < NM; ++idx)
         {
-            OneHourFM[idx].setAdsorptionRate(0.462252733);
-            TenHourFM[idx].setAdsorptionRate(0.079548303);
-            HundredHourFM[idx].setAdsorptionRate(0.06);
-            ThousandHourFM[idx].setAdsorptionRate(0.06);
+            oneHourFM[idx].setAdsorptionRate(0.462252733);
+            tenHourFM[idx].setAdsorptionRate(0.079548303);
+            hundredHourFM[idx].setAdsorptionRate(0.06);
+            thousandHourFM[idx].setAdsorptionRate(0.06);
 
-            OneHourFM[idx].setMaximumLocalMoisture(0.35);
-            TenHourFM[idx].setMaximumLocalMoisture(0.35);
-            HundredHourFM[idx].setMaximumLocalMoisture(0.35);
-            ThousandHourFM[idx].setMaximumLocalMoisture(0.35);
+            oneHourFM[idx].setMaximumLocalMoisture(0.35);
+            tenHourFM[idx].setMaximumLocalMoisture(0.35);
+            hundredHourFM[idx].setMaximumLocalMoisture(0.35);
+            thousandHourFM[idx].setMaximumLocalMoisture(0.35);
 
-            OneHourFM[idx].setMoisture(0.2);
-            TenHourFM[idx].setMoisture(0.2);
-            HundredHourFM[idx].setMoisture(0.2);
-            ThousandHourFM[idx].setMoisture(0.2);
+            oneHourFM[idx].setMoisture(0.2);
+            tenHourFM[idx].setMoisture(0.2);
+            hundredHourFM[idx].setMoisture(0.2);
+            thousandHourFM[idx].setMoisture(0.2);
         }
 
-        // slab spec for netCDF: [t, i, j]
         vector<size_t> start{0, 0, 0};
         vector<size_t> count{1, N, M};
 
@@ -165,16 +179,13 @@ void NelsonModel()
 
             start[0] = t;
 
-            // Read one timestep into host slices
-            tVar.getVar(start, count, tempSlice.data());
-            rhVar.getVar(start, count, rhSlice.data());
-            srVar.getVar(start, count, srSlice.data());
-            pptVar.getVar(start, count, pptSlice.data());
+            tVar.getVar(start, count, temp);
+            rhVar.getVar(start, count, rh);
+            srVar.getVar(start, count, sr);
+            pptVar.getVar(start, count, ppt);
 
-            // Push slices to device
-#pragma acc update device(tempSlice[0:NM], rhSlice[0:NM], srSlice[0:NM], pptSlice[0:NM])
+#pragma acc update device(temp[0:NM], rh[0:NM], sr[0:NM], ppt[0:NM])
 
-            // Compute one timestep (write outputs into device output slices)
 #pragma acc parallel loop collapse(2)
             for (size_t i = 0; i < N; ++i)
             {
@@ -182,36 +193,33 @@ void NelsonModel()
                 {
                     const size_t idx = i * M + j;
 
-                    double temp = tempSlice[idx];
-                    double rh   = rhSlice[idx];
-                    double sr   = srSlice[idx];
-                    double ppt  = pptSlice[idx];
+                    double tempv = temp[idx];
+                    double rhv   = rh[idx];
+                    double srv   = sr[idx];
+                    double pptv  = ppt[idx];
 
-                    OneHourFM[idx].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    oneHourMediansSlice[idx] = OneHourFM[idx].medianRadialMoisture() * 100.0;
-                    fuelTemperaturesSlice[idx] = OneHourFM[idx].surfaceTemperature();
+                    oneHourFM[idx].update(year, month, day, hour, 0, 0, tempv, rhv, srv, pptv, bpr, true);
+                    mc1[idx]   = oneHourFM[idx].medianRadialMoisture() * 100.0;
+                    fuelT[idx] = oneHourFM[idx].surfaceTemperature();
 
-                    TenHourFM[idx].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    tenHourMediansSlice[idx] = TenHourFM[idx].medianRadialMoisture() * 100.0;
+                    tenHourFM[idx].update(year, month, day, hour, 0, 0, tempv, rhv, srv, pptv, bpr, true);
+                    mc10[idx] = tenHourFM[idx].medianRadialMoisture() * 100.0;
 
-                    HundredHourFM[idx].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    hundredHourMediansSlice[idx] = HundredHourFM[idx].medianRadialMoisture() * 100.0;
+                    hundredHourFM[idx].update(year, month, day, hour, 0, 0, tempv, rhv, srv, pptv, bpr, true);
+                    mc100[idx] = hundredHourFM[idx].medianRadialMoisture() * 100.0;
 
-                    ThousandHourFM[idx].update(year, month, day, hour, 0, 0, temp, rh, sr, ppt, bpr, true);
-                    thousandHourMediansSlice[idx] = ThousandHourFM[idx].medianRadialMoisture() * 100.0;
+                    thousandHourFM[idx].update(year, month, day, hour, 0, 0, tempv, rhv, srv, pptv, bpr, true);
+                    mc1000[idx] = thousandHourFM[idx].medianRadialMoisture() * 100.0;
                 }
             }
 
-            // Bring outputs back for netCDF write
-#pragma acc update self(oneHourMediansSlice[0:NM], fuelTemperaturesSlice[0:NM], tenHourMediansSlice[0:NM], \
-                       hundredHourMediansSlice[0:NM], thousandHourMediansSlice[0:NM])
+#pragma acc update self(mc1[0:NM], fuelT[0:NM], mc10[0:NM], mc100[0:NM], mc1000[0:NM])
 
-            // Write one timestep to output
-            oneHourMediansData.putVar(start, count, oneHourMediansSlice.data());
-            fuelTemperaturesData.putVar(start, count, fuelTemperaturesSlice.data());
-            tenHourMediansData.putVar(start, count, tenHourMediansSlice.data());
-            hundredHourMediansData.putVar(start, count, hundredHourMediansSlice.data());
-            thousandHourMediansData.putVar(start, count, thousandHourMediansSlice.data());
+            oneHourMediansData.putVar(start, count, mc1);
+            fuelTemperaturesData.putVar(start, count, fuelT);
+            tenHourMediansData.putVar(start, count, mc10);
+            hundredHourMediansData.putVar(start, count, mc100);
+            thousandHourMediansData.putVar(start, count, mc1000);
 
             cout << "\tDone" << endl;
         }
