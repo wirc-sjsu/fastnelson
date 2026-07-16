@@ -1,1 +1,1 @@
-CMakeLists_GPU.txt
+CMakeLists_MultiCPU.txt
