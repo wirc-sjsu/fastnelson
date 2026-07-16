@@ -1,1 +1,1 @@
-CMakeLists_SingleCPU.txt
+CMakeLists_GPU.txt

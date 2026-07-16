@@ -88,6 +88,8 @@ namespace {
 // roundoff-sized perturbation cannot send otherwise identical sticks down
 // different moisture-update regimes.
 constexpr double BranchComparisonTolerance = 1.0e-8;
+constexpr double DewPointTemperatureTolerance = 1.0e-3;
+constexpr double VaporPressureRelativeTolerance = 1.0e-6;
 
 #pragma acc routine seq
 static inline double branchTolerance(double a, double b)
@@ -127,6 +129,27 @@ static inline bool branchGreaterEqual(double a, double b)
 static inline bool branchEquivalent(double a, double b)
 {
 	return fabs(a - b) <= branchTolerance(a, b);
+}
+
+#pragma acc routine seq
+static inline double relativeTolerance(double a, double b, double relTol)
+{
+	double aa = fabs(a);
+	double bb = fabs(b);
+	double scale = (aa > bb) ? aa : bb;
+	return relTol * scale;
+}
+
+#pragma acc routine seq
+static inline bool dewPointReached(double surfaceTemp, double dewPointTemp)
+{
+	return surfaceTemp <= dewPointTemp + DewPointTemperatureTolerance;
+}
+
+#pragma acc routine seq
+static inline bool vaporPressureGreater(double a, double b)
+{
+	return a > b + relativeTolerance(a, b, VaporPressureRelativeTolerance);
 }
 } // namespace
 
@@ -1800,7 +1823,7 @@ bool DeadFuelMoisture::update(
 				// Factor related to evaporation or condensation rate ((g/g)/h)
 				aml = m_amlf * (ps1 - psd) / bp;
 
-				if (branchLessEqual(m_t[0], tdp) && branchGreater(p1, psd))
+				if (dewPointReached(m_t[0], tdp) && vaporPressureGreater(p1, psd))
 				{
 					aml = 0.;
 				}
@@ -1829,11 +1852,11 @@ bool DeadFuelMoisture::update(
 				}
 			}
 			//..........2b: else if fuel temperature is less than dewpoint: CONDENSATION
-			else if (branchLessEqual(m_t[0], tdp))
+			else if (dewPointReached(m_t[0], tdp))
 			{
 				m_state = DFM_State_Condensation2;
 				// Factor related to evaporation or condensation rate ((g/g)/h)
-				aml = branchGreater(p1, psd) ? 0.0 : m_amlf * (p1 - psd) / bp;
+				aml = vaporPressureGreater(p1, psd) ? 0.0 : m_amlf * (p1 - psd) / bp;
 				w_new = w_old - aml * m_mdt_2;
 				s_new = (w_new - m_wsa) / wdiff;
 			}
