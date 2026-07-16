@@ -1,1 +1,1 @@
-CMakeLists_SingleCPU.txt
+CMakeLists_MultiCPU.txt
