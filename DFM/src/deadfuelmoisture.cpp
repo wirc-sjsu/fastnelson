@@ -464,7 +464,7 @@ void DeadFuelMoisture::diffusivity(double bp)
 			//wc;
 		// Reciprocal slope of the sorption isotherm
 		double dhdm = 0.0;
-		if (m_w[i] < m_wsa)
+		if (branchLess(m_w[i], m_wsa))
 		{
 			wc = m_w[i];
 			if (c2 != 1. && m_hf < 1.0 && c1 != 0.0 && c2 != 0.0)
