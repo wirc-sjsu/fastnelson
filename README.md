@@ -1,6 +1,6 @@
-# Nelson model implementation in NFDRS
+# FastNelson accelerated Nelson model implementation from NFDRSv4
 
-Isolated NFDRS Nelson model for testing GPU implementation.
+Isolated NFDRSv4 Nelson model for multi-CPU and GPU acceleration using OpenACC.
 
 ### Dependencies
 | Name        | Version     |
