@@ -1,4 +1,4 @@
-# FastNelson accelerated Nelson model implementation from NFDRSv4
+# FastNelson: accelerated Nelson model from NFDRSv4
 
 Isolated NFDRSv4 Nelson model for multi-CPU and GPU acceleration using OpenACC.
 
