@@ -30,6 +30,7 @@
 //#include "vector.h"
  // Standard include files
 #include <cmath>
+#include <cstddef>
 #include <iomanip>
 #include <iostream>
 #include <ostream>
@@ -483,8 +484,10 @@ public:
 	void setMoisture(float initFM);
 	double eqmc(double fTemp, double fRH);
 	void initializeParameters(double radius, const std::string& name);
-	DFMCalcState GetState();
-	bool SetState(DFMCalcState state);
+	DFMCalcState GetState() const;
+	void GetStateMetadata(DFMCalcState& state) const;
+	void CopyNodalState(float* temperature, float* saturation, float* diffusivity, float* moisture, size_t stride = 1) const;
+	bool SetState(const DFMCalcState& state);
 	// Protected methods
 protected:
 	void diffusivity(double bp);

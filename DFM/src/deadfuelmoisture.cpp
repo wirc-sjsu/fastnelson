@@ -96,131 +96,6 @@ DeadFuelMoisture::DeadFuelMoisture(double radius, const string& name)
 	initializeParameters(radius, name);
 }
 
-//DeadFuelMoisture::~DeadFuelMoisture()
-//{
-//	if (m_x)
-//		delete[] m_x;
-//	if (m_v)
-//		delete[] m_v;
-//	if (m_t)
-//		delete[] m_t;
-//	if (m_s)
-//		delete[] m_s;
-//	if (m_d)
-//		delete[] m_d;
-//	if (m_w)
-//		delete[] m_w;
-//	if (m_Ttold)
-//		delete[] m_Ttold;
-//	if (m_Tsold)
-//		delete[] m_Tsold;
-//	if (m_Twold)
-//		delete[] m_Twold;
-//	if (m_Tv)
-//		delete[] m_Tv;
-//	if (m_To)
-//		delete[] m_To;
-//	if (m_Tg)
-//		delete[] m_Tg;
-//	if (temp)
-//		delete[] temp;
-//}
-
-//DeadFuelMoisture::DeadFuelMoisture(const DeadFuelMoisture& r)
-//{
-//	// printf("DFM Copy Constructor\n");
-//
-//	//m_semTime   = r.m_semTime;
-//	m_density = r.m_density;
-//	m_dSteps = r.m_dSteps;
-//	m_hc = r.m_hc;
-//	m_length = r.m_length;
-//	m_name = r.m_name;
-//	m_nodes = r.m_nodes;
-//	m_radius = r.m_radius;
-//	m_rai0 = r.m_rai0;
-//	m_rai1 = r.m_rai1;
-//	m_stca = r.m_stca;
-//	m_stcd = r.m_stcd;
-//	m_mSteps = r.m_mSteps;
-//	m_stv = r.m_stv;
-//	m_wfilmk = r.m_wfilmk;
-//	m_wmx = r.m_wmx;
-//	m_allowRainfall2 = r.m_allowRainfall2;
-//	m_allowRainstorm = r.m_allowRainstorm;
-//	m_pertubateColumn = r.m_pertubateColumn;
-//	m_rampRai0 = r.m_rampRai0;
-//	m_dx = r.m_dx;
-//	m_wmax = r.m_wmax;
-//
-//	m_x = new double[r.m_nodes];
-//	m_v = new double[r.m_nodes];
-//	for (int i = 0; i < r.m_nodes; ++i)
-//	{
-//		m_x[i] = r.m_x[i];
-//		m_v[i] = r.m_v[i];
-//	}
-//
-//	m_amlf = r.m_amlf;
-//	m_capf = r.m_capf;
-//	m_hwf = r.m_hwf;
-//	m_dx_2 = r.m_dx_2;
-//	m_vf = r.m_vf;
-//	m_bp0 = r.m_bp0;
-//	m_ha0 = r.m_ha0;
-//	m_rc0 = r.m_rc0;
-//	m_sv0 = r.m_sv0;
-//	m_ta0 = r.m_ta0;
-//	m_init = r.m_init;
-//	m_bp1 = r.m_bp1;
-//	m_et = r.m_et;
-//	m_ha1 = r.m_ha1;
-//	m_rc1 = r.m_rc1;
-//	m_sv1 = r.m_sv1;
-//	m_ta1 = r.m_ta1;
-//	m_ddt = r.m_ddt;
-//	m_mdt = r.m_mdt;
-//	m_mdt_2 = r.m_mdt_2;
-//	m_pptrate = r.m_pptrate;
-//	m_ra0 = r.m_ra0;
-//	m_ra1 = r.m_ra1;
-//	m_rdur = r.m_rdur;
-//	m_sf = r.m_sf;
-//	m_hf = r.m_hf;
-//	m_wsa = r.m_wsa;
-//	m_sem = r.m_sem;
-//	m_wfilm = r.m_wfilm;
-//	m_elapsed = r.m_elapsed;
-//
-//	m_t = new double[r.m_nodes];
-//	m_s = new double[r.m_nodes];
-//	m_d = new double[r.m_nodes];
-//	m_w = new double[r.m_nodes];
-//	m_x = new double[r.m_nodes];
-//
-//	for (int i = 0; i < r.m_nodes; ++i)
-//	{
-//		m_t[i] = r.m_t[i];
-//		m_s[i] = r.m_s[i];
-//		m_d[i] = r.m_d[i];
-//		m_w[i] = r.m_w[i];
-//	}
-//
-//	m_updates = r.m_updates;
-//	m_state = r.m_state;
-//	m_randseed = r.m_randseed;
-//
-//	m_Twold = new double[r.m_nodes];
-//	m_Ttold = new double[r.m_nodes];
-//	m_Tsold = new double[r.m_nodes];
-//	m_Tv = new double[r.m_nodes];
-//	m_To = new double[r.m_nodes];
-//	m_Tg = new double[r.m_nodes];
-//	temp = new double[r.m_nodes];
-//
-//	return;
-//}
-
 //------------------------------------------------------------------------------
 /*! \brief Access to the stick's adsorption surface mass transfer rate.
 
@@ -1946,23 +1821,6 @@ bool DeadFuelMoisture::update(
 		//----------------------------------------------------------------------
 		// Compute interior nodal moisture content values.
 		//----------------------------------------------------------------------
-
-/* Declaration of vectors moved outside of loop for performance reasons
-SB 1/6/2007
-		// Nodal moisture contents at the previous m_mdt (g/g)
-		vector<double> wold( m_nodes );
-		// Nodal temperatures at the previous m_mdt (oC)
-		vector<double> told( m_nodes );
-		// Nodal fiber saturation points at the previous m_mdt (g/g)
-		vector<double> sold( m_nodes );
-		// Used to redistribute fuel temperature
-		vector<double> v( m_nodes );
-		// Used to redistribute moisture content
-		vector<double> o( m_nodes );
-		// Free water transport coefficient (cm2/h)
-		vector<double> g( m_nodes );
-*/
-//printf("m_nodes = %d\n", m_nodes); // m_nodes = 11 -> doesnt make sense to parallelize
 		for (int i = 0; i < m_nodes; i++)
 		{
 			m_Twold[i] = m_w[i];
@@ -2419,47 +2277,56 @@ void DeadFuelMoisture::zero(void)
   //	return(input);
   //}
 
-DFMCalcState DeadFuelMoisture::GetState()
+void DeadFuelMoisture::GetStateMetadata(DFMCalcState& state) const
+{
+	state.m_JDay = m_Jday;
+	state.m_obstime = static_cast<long long>(obstime);
+	state.m_updates = m_updates;
+	state.m_Year = m_Year;
+	state.m_Month = m_Month;
+	state.m_Day = m_Day;
+	state.m_Hour = m_Hour;
+	state.m_Min = m_Min;
+	state.m_Sec = m_Sec;
+	state.m_bp1 = (float)m_bp1;
+	state.m_ha1 = (float)m_ha1;
+	state.m_rc1 = (float)m_rc1;
+	state.m_sv1 = (float)m_sv1;
+	state.m_ta1 = (float)m_ta1;
+	state.m_rdur = (float)m_rdur;
+	state.m_ra1 = (float)m_ra1;
+	state.m_nodes = m_nodes;
+}
+
+void DeadFuelMoisture::CopyNodalState(float* temperature, float* saturation, float* diffusivity, float* moisture, size_t stride) const
+{
+	for (int i = 0; i < m_nodes; i++)
+	{
+		const size_t offset = static_cast<size_t>(i) * stride;
+		temperature[offset] = (float)m_t[i];
+		saturation[offset] = (float)m_s[i];
+		diffusivity[offset] = (float)m_d[i];
+		moisture[offset] = (float)m_w[i];
+	}
+}
+
+DFMCalcState DeadFuelMoisture::GetState() const
 {
 	DFMCalcState ret;
-	ret.m_JDay = m_Jday;
-	ret.m_obstime = obstime;
-	ret.m_Year = m_Year;
-	ret.m_Month = m_Month;
-	ret.m_Day = m_Day;
-	ret.m_Hour = m_Hour;
-	ret.m_Min = m_Min;
-	ret.m_Sec = m_Sec;
-	ret.m_bp1 = m_bp1;
-	ret.m_et = m_et;
-	ret.m_ha1 = m_ha1;
-	ret.m_rc1 = m_rc1;
-	ret.m_sv1 = m_sv1;
-	ret.m_ta1 = m_ta1;
-	ret.m_hf = m_hf;
-	ret.m_wsa = m_wsa;
-	ret.m_rdur = m_rdur;
-	ret.m_ra1 = m_ra1;
-	ret.m_nodes = m_nodes;
+	GetStateMetadata(ret);
 	ret.m_t = vector<float>(m_nodes);
 	ret.m_s = vector<float>(m_nodes);
 	ret.m_d = vector<float>(m_nodes);
 	ret.m_w = vector<float>(m_nodes);
-
-	for (int i = 0; i < m_nodes; i++)
-	{
-		ret.m_t[i] = (float)m_t[i];
-		ret.m_s[i] = (float)m_s[i];
-		ret.m_d[i] = (float)m_d[i];
-		ret.m_w[i] = (float)m_w[i];
-	}
+	CopyNodalState(ret.m_t.data(), ret.m_s.data(), ret.m_d.data(), ret.m_w.data());
 	return ret;
 }
 
-bool DeadFuelMoisture::SetState(DFMCalcState state)
+bool DeadFuelMoisture::SetState(const DFMCalcState& state)
 {
 	m_Jday = state.m_JDay;
-	obstime = state.m_obstime;
+	obstime = static_cast<time_t>(state.m_obstime);
+	m_updates = state.m_updates;
 	m_Year = state.m_Year;
 	m_Month = state.m_Month;
 	m_Day = state.m_Day;
@@ -2467,20 +2334,17 @@ bool DeadFuelMoisture::SetState(DFMCalcState state)
 	m_Min = state.m_Min;
 	m_Sec = state.m_Sec;
 	m_bp1 = state.m_bp1;
-	m_et = state.m_et;
 	m_ha1 = state.m_ha1;
 	m_rc1 = state.m_rc1;
 	m_sv1 = state.m_sv1;
 	m_ta1 = state.m_ta1;
-	m_hf = state.m_hf;
-	m_wsa = state.m_wsa;
 	m_rdur = state.m_rdur;
 	m_ra1 = state.m_ra1;
 	m_nodes = state.m_nodes;
-	//m_t.resize(m_nodes);
-	//m_s.resize(m_nodes);
-	//m_d.resize(m_nodes);
-	//m_w.resize(m_nodes);
+	m_t.resize(m_nodes);
+	m_s.resize(m_nodes);
+	m_d.resize(m_nodes);
+	m_w.resize(m_nodes);
 	for (int i = 0; i < m_nodes; i++)
 	{
 		m_t[i] = state.m_t[i];
@@ -2488,7 +2352,6 @@ bool DeadFuelMoisture::SetState(DFMCalcState state)
 		m_d[i] = state.m_d[i];
 		m_w[i] = state.m_w[i];
 	}
-	diffusivity(m_bp1);
 	return true;
 }
 

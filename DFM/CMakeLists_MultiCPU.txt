@@ -25,6 +25,12 @@ target_link_directories(${PROJECT_NAME} PRIVATE
     ${THIRD_PARTY_DIR}/lib               # Link to third_party lib directory
 )
 
+# Embed the local dependency directory in the executable
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    BUILD_RPATH "${THIRD_PARTY_DIR}/lib"
+    INSTALL_RPATH "${THIRD_PARTY_DIR}/lib"
+)
+
 # Link libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE
     netcdf_c++4                          # NetCDF C++ library

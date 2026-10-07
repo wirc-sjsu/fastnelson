@@ -1,53 +1,40 @@
 #pragma once
+
+#include <ctime>
 #include <vector>
-#include <string>
-//#include "device_std::vector.h"
 
 class DFMCalcState
 {
 public:
-	DFMCalcState() = default;
-	DFMCalcState(const DFMCalcState& rhs) = default;
-	~DFMCalcState() = default;
+    DFMCalcState() = default;
+    DFMCalcState(const DFMCalcState& rhs) = default;
+    ~DFMCalcState() = default;
 
-	bool  ReadState(FILE* in);
-	bool SaveState(FILE* out);
+    // Minimal restart metadata needed to recover elapsed-time calculations.
+    short m_JDay = 0;
+    short m_Year = 0;
+    char m_Month = 0;
+    char m_Day = 0;
+    char m_Hour = 0;
+    char m_Min = 0;
+    char m_Sec = 0;
+    long long m_obstime = 0;
+    long m_updates = 0;
 
-	//use to construct obstime member
-	short m_JDay;
-	short m_Year;
-	char m_Month;
-	char m_Day;
-	char m_Hour;
-	char m_Min;
-	char m_Sec;
-	time_t m_obstime;
-	//internal members set explicitly
-	//float  m_bp0;      //!< Previous observation's barometric presure (cal/cm3).
-	//float  m_ha0;      //!< Previous observation's air humidity (dl).
-	//float  m_rc0;      //!< Previous observation's cumulative rainfall amount (cm).
-	//float  m_sv0;      //!< Previous observation's solar radiation (mV).
-	//float  m_ta0;      //!< Previous observation's air temperature (oC).
+    // Current observation and rainfall event state needed by the next update().
+    float m_bp1 = 0.0f;
+    float m_ha1 = 0.0f;
+    float m_rc1 = 0.0f;
+    float m_sv1 = 0.0f;
+    float m_ta1 = 0.0f;
+    float m_rdur = 0.0f;
+    float m_ra1 = 0.0f;
 
-	//use in initialize environment
-	//NOTE: set bp0 = bp1 first!
-	float  m_bp1;      //!< Current observation's barometric pressure (cal/cm3).
-	float  m_et;       //!< Elapsed time since previous observation (h).
-	float  m_ha1;      //!< Current observation's air humidity (dl).
-	float  m_rc1;      //!< Current observation's cumulative rainfall amount (cm).
-	float  m_sv1;      //!< Current observation's solar radiation (mV).
-	float  m_ta1;      //!< Current observation's air temperature (oC).
-	float  m_hf;		//!< Stick surface humidity (g water/g dry fuel).
-	float  m_wsa;      //!< Stick fiber saturation point (g water/g dry fuel).
-
-	//needed to be maintained for update to work
-	float m_rdur;
-	float m_ra1;
-
-	// Stick moisture condition variables derived in update(): need stored for diffusivity
-	short     m_nodes;    //!< Number of stick nodes in the radial direction. just for knowing how big std::vectors are when stored
-	std::vector<float> m_t; //!< Array of nodal temperatures (oC).
-	std::vector<float> m_s; //!< Array of nodal fiber saturation points (g water/g dry fuel).
-	std::vector<float> m_d; //!< Array of nodal bound water diffusivities (cm2/h).
-	std::vector<float> m_w; //!< Array of nodal moisture contents (g water/g dry fuel).
+    // Internal radial stick state.  m_d is stored because the next moisture
+    // update uses the previous diffusivity profile before recomputing it.
+    short m_nodes = 0;
+    std::vector<float> m_t;
+    std::vector<float> m_s;
+    std::vector<float> m_d;
+    std::vector<float> m_w;
 };

@@ -1,0 +1,10 @@
+# Nelson model parameters
+#
+# Any parameter not listed here is left at the DeadFuelMoisture
+# constructor-derived/default value.
+
+maximum_local_moisture=0.35
+one_hour.adsorption_rate=0.462252733
+ten_hour.adsorption_rate=0.079548303
+hundred_hour.adsorption_rate=0.06
+thousand_hour.adsorption_rate=0.06
